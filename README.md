@@ -4,3 +4,5 @@ Open the page on a phone, tap the category you landed on. "Start a group game" a
 
 - `index.html` the game, `questions.json` the questions, `relays.js` the public MQTT relays that carry the (encrypted) game state
 - `mqtt.js` (MQTT.js 5.10.1, MIT) and `qrcode.js` (qrcode-generator 1.4.4, MIT) are third-party libraries
+
+Group games track whose turn it is, each player's share of right answers, answering time and streaks. `tools/test-stats.js` covers this.

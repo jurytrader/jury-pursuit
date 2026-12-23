@@ -50,8 +50,8 @@ const site=http.createServer((q,r)=>{const f=q.url.split(/[?#]/)[0].replace(/^\/
  await a.click('#wheel g[data-i="3"]');await a.waitForTimeout(400);const s1=await txt(a,'#q');await shot(a,'9card');await a.click('#skip');await k.waitForFunction(q=>document.getElementById('q').textContent!==q,s1);assert.equal(await cnt(a),c0);
  await a.click('#undo');await k.waitForFunction(q=>document.getElementById('q').textContent===q,s1);
  await a.click('#undo');await k.waitForSelector('#home:not([hidden])');assert.equal(await cnt(k),c0);
- await a.click('#wheel g[data-i="3"]');await turn(a);await a.waitForTimeout(400);await shot(a,'10marks');const s2=await txt(a,'#q');await a.click('#wrong');await k.waitForSelector('#home:not([hidden])');assert.match(await txt(k,'#msg'),/Next player/);
- await a.waitForTimeout(300);await a.evaluate(()=>scrollTo(0,0));await shot(a,'11undo');await a.click('#undoHome');await k.waitForSelector('#card:not([hidden])');assert.equal(await txt(k,'#q'),s2);assert(await vis(a,'#marks'));await a.click('#right');await k.waitForFunction(()=>/Go again/.test(document.getElementById('msg').textContent));assert.equal(await cnt(k),c0+1);
+ await a.click('#wheel g[data-i="3"]');await turn(a);await a.waitForTimeout(400);await shot(a,'10marks');const s2=await txt(a,'#q');await a.click('#wrong');await k.waitForSelector('#home:not([hidden])');assert.match(await txt(k,'#msg'),/turn\.$/);
+ await a.waitForTimeout(300);await a.evaluate(()=>scrollTo(0,0));await shot(a,'11undo');await a.click('#undoHome');await k.waitForSelector('#card:not([hidden])');assert.equal(await txt(k,'#q'),s2);assert(await vis(a,'#marks'));await a.click('#right');await k.waitForFunction(()=>/go(es)? again/i.test(document.getElementById('msg').textContent));assert.equal(await cnt(k),c0+1);
  // the card: follows the thumb, springs back, flips by drag, flick or tap; others may not turn it early
  const ang=p=>p.evaluate(()=>{const m=new DOMMatrix(getComputedStyle(document.getElementById('flip')).transform);return Math.round(Math.atan2(-m.m13,m.m11)*180/Math.PI)});
  const box=async p=>{const b=await p.locator('#deck').boundingBox();return{x:b.x,y:b.y+b.height/2,w:b.width}};
@@ -84,11 +84,11 @@ const site=http.createServer((q,r)=>{const f=q.url.split(/[?#]/)[0].replace(/^\/
  await c.click('#joinBtn');await c.fill('#me1','Cy');await c.fill('#code',g);await c.click('#jf button');await c.waitForTimeout(2200);await b.screenshot({path:'/tmp/17end.png'});
  await b.click('#wheel g[data-i="1"]');await c.waitForSelector('#card:not([hidden])');await turn(b);await b.click('#right');await c.waitForSelector('#home:not([hidden])');const used=await cnt(c);assert(used>=1);
  await c.click('#wheel g[data-i="2"]');await b.waitForSelector('#card:not([hidden])');await b.click('#take');await b.waitForTimeout(300);await b.click('#toWheel');await b.waitForSelector('#home:not([hidden])');
- await b.click('#end');await b.waitForTimeout(300);assert(await vis(c,'#gameBtn'));await b.click('#end');for(const p of[b,c]){await p.waitForSelector('#pick:not([hidden])');assert(!await vis(p,'#end'));assert(!await vis(p,'#undoHome'));assert(await cnt(p)>=used)}
+ await b.click('#end');assert(await vis(b,'#dlg'));await b.screenshot({path:'/tmp/19ask.png'});await b.click('#dNo');await b.waitForTimeout(1200);assert(await vis(b,'#gameBtn')&&await vis(c,'#gameBtn'));await b.click('#end');await b.click('#dYes');for(const p of[b,c]){await p.waitForSelector('#stats:not([hidden])');await p.click('#stX');await p.waitForSelector('#pick:not([hidden])');assert(!await vis(p,'#end'));assert(!await vis(p,'#undoHome'));assert(await cnt(p)>=used)}
  assert(/Ann ended/.test(await txt(c,'#msg')));await c.screenshot({path:'/tmp/18ended.png'});
- await c.click('#joinBtn');await c.fill('#code',g);await c.click('#jf button');await c.waitForFunction(()=>/ended/.test(document.getElementById('msg').textContent),null,{timeout:6000});
+ await c.click('#joinBtn');await c.fill('#code',g);await c.click('#jf button');await c.waitForFunction(()=>/ended/.test(document.getElementById('msg').textContent),null,{timeout:6000});if(await vis(c,'#stX'))await c.click('#stX');
  await b.click('#start');await b.waitForTimeout(1800);assert(await vis(b,'#end'));assert(await cnt(b)>=used);await b.close();await c.close()}
- await a.click('#gameBtn');await a.click('#leave');await a.waitForTimeout(500);await a.click('#start');await a.waitForTimeout(2500);assert.equal(parseInt(await txt(a,'#count')),nA+6);
+ await a.click('#gameBtn');await a.click('#leave');await a.waitForTimeout(900);await a.click('#start');await a.waitForTimeout(2500);assert.equal(parseInt(await txt(a,'#count')),nA+6);
  // years: 70 draws a category each Christmas on phones with NO memory must not repeat for five years
  const seenQ=new Map();
  for(let y=2026;y<2031;y++){const c=await b.newContext();const p=await c.newPage();await p.clock.setFixedTime(new Date(y,11,25,20));await p.route('**/fonts.g*/**',r=>r.abort());await p.goto('http://localhost:8000/');await p.waitForFunction(()=>/Land/.test(document.getElementById('msg').textContent));
