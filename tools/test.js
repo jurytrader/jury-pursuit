@@ -67,6 +67,10 @@ const site=http.createServer((q,r)=>{const f=q.url.split(/[?#]/)[0].replace(/^\/
  await a.click('#undo');await k.waitForTimeout(700);assert.equal(Math.abs(await ang(k)),0);assert.equal(await txt(k,'#ans'),'');
  // marking without revealing, then undo puts the questioner back on the answer side
  await a.click('#wrong');await k.waitForSelector('#home:not([hidden])');await a.click('#undoHome');await k.waitForSelector('#card:not([hidden])');await a.waitForTimeout(300);assert.equal(Math.abs(await ang(a)),180);assert.equal(await txt(k,'#ans'),'');await a.click('#right');await k.waitForSelector('#home:not([hidden])');
+ // several skips, then one tap to the wheel on every phone; nothing counted; one undo brings the card back
+ {const c=await cnt(k);await a.evaluate(()=>scrollTo(0,0));await a.click('#wheel g[data-i="2"]');await a.waitForTimeout(400);for(let i=0;i<4;i++){await a.click('#skip');await a.waitForTimeout(300)}
+ const s=await txt(a,'#q');await k.waitForFunction(q=>document.getElementById('q').textContent===q,s);assert(!await vis(k,'#toWheel'));await a.screenshot({path:'/tmp/16wheel.png'});await a.click('#toWheel');for(const p of[a,k])await p.waitForSelector('#home:not([hidden])');assert.equal(await cnt(k),c);
+ await a.click('#undoHome');await k.waitForSelector('#card:not([hidden])');assert.equal(await txt(a,'#q'),s);await a.click('#toWheel');for(const p of[a,k])await p.waitForSelector('#home:not([hidden])')}
  // look, then skip: still not counted
  const c2=await cnt(k);await a.evaluate(()=>scrollTo(0,0));await a.click('#wheel g[data-i="0"]');await a.waitForTimeout(400);await a.click('#flip',{position:{x:40,y:60}});await a.waitForTimeout(500);await a.click('#skip');await a.waitForTimeout(500);assert.equal(Math.abs(await ang(a)),0);assert.equal(await cnt(k),c2);
  // taking over turns the first questioner's card back
@@ -75,6 +79,15 @@ const site=http.createServer((q,r)=>{const f=q.url.split(/[?#]/)[0].replace(/^\/
  const solo=await phone();for(let i=0;i<6;i++){await solo.click(`#wheel g[data-i="${i}"]`);await turn(solo);await solo.click('#right')}
  const nA=+((await txt(a,'#count')).match(/^\d+/)||[0])[0];
  await solo.click('#joinBtn');await solo.fill('#code',code);await solo.click('#jf button');await a.waitForFunction(n=>parseInt(document.getElementById('count').textContent)===n,nA+6,{timeout:8000});
+ // ending: asks first, reaches every phone (even mid-question), history stays, an old link cannot revive it
+ {const b=await phone(),c=await phone();await b.click('#start');await b.fill('#me2','Ann');await b.press('#me2','Tab');await b.waitForTimeout(1800);const g=await txt(b,'#gc');await b.click('#done');
+ await c.click('#joinBtn');await c.fill('#me1','Cy');await c.fill('#code',g);await c.click('#jf button');await c.waitForTimeout(2200);await b.screenshot({path:'/tmp/17end.png'});
+ await b.click('#wheel g[data-i="1"]');await c.waitForSelector('#card:not([hidden])');await turn(b);await b.click('#right');await c.waitForSelector('#home:not([hidden])');const used=await cnt(c);assert(used>=1);
+ await c.click('#wheel g[data-i="2"]');await b.waitForSelector('#card:not([hidden])');await b.click('#take');await b.waitForTimeout(300);await b.click('#toWheel');await b.waitForSelector('#home:not([hidden])');
+ await b.click('#end');await b.waitForTimeout(300);assert(await vis(c,'#gameBtn'));await b.click('#end');for(const p of[b,c]){await p.waitForSelector('#pick:not([hidden])');assert(!await vis(p,'#end'));assert(!await vis(p,'#undoHome'));assert(await cnt(p)>=used)}
+ assert(/Ann ended/.test(await txt(c,'#msg')));await c.screenshot({path:'/tmp/18ended.png'});
+ await c.click('#joinBtn');await c.fill('#code',g);await c.click('#jf button');await c.waitForFunction(()=>/ended/.test(document.getElementById('msg').textContent),null,{timeout:6000});
+ await b.click('#start');await b.waitForTimeout(1800);assert(await vis(b,'#end'));assert(await cnt(b)>=used);await b.close();await c.close()}
  await a.click('#gameBtn');await a.click('#leave');await a.waitForTimeout(500);await a.click('#start');await a.waitForTimeout(2500);assert.equal(parseInt(await txt(a,'#count')),nA+6);
  // years: 70 draws a category each Christmas on phones with NO memory must not repeat for five years
  const seenQ=new Map();

@@ -38,6 +38,7 @@ input{font:500 18px Figtree,system-ui,sans-serif;width:100%;min-height:48px;bord
 .go{background:var(--ivory);color:#35060f}#party{width:100%;max-width:440px;margin:14px 0 2px}#pick{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 #pick button{min-height:58px;padding:10px 8px}#start{background:var(--ivory);color:#35060f}#joinBtn,#gameBtn{background:transparent;color:var(--ivory);border:2px solid var(--ivory)}#gameBtn{width:100%}
 #jf,#live{background:var(--deep);border-radius:18px;padding:18px 16px;margin-top:12px;text-align:left}#jf .go,#done{width:100%}#done{margin-bottom:10px}#jerr{margin:0 0 12px;font-weight:700}
+#end{display:block;width:100%;max-width:440px;margin:18px auto 0;background:transparent;color:var(--ivory);border:2px solid #a8667a}#end[hidden]{display:none}#end.sure{background:var(--ivory);color:#35060f;border-color:var(--ivory)}
 #leave{background:#5e1a2b;color:var(--ivory);width:100%}#gc{font-size:24px;letter-spacing:.06em}
 #qr{background:#fff;border-radius:14px;width:220px;margin:4px auto 12px;padding:4px}#qr svg{display:block;width:100%;height:auto}
 hr{border:0;border-top:2px solid #5e1a2b;margin:22px 0}#wait{margin:0;min-height:2.9em;font-weight:700;text-align:center}
@@ -57,11 +58,12 @@ hr{border:0;border-top:2px solid #5e1a2b;margin:22px 0}#wait{margin:0;min-height
 .backf{transform:rotateY(180deg);background:var(--c);color:var(--k);border-color:var(--ivory)}.backf::before{border-color:var(--ivory)}
 .em{width:clamp(38px,12cqh,66px);flex:none;fill:none;stroke:currentColor;stroke-width:4.5;stroke-linecap:round;stroke-linejoin:round}
 .shade{position:absolute;inset:-12px;background:#1a0208;opacity:var(--s,0);pointer-events:none}
-@container (max-height:430px){.backf .em{display:none}}
+@container (max-height:510px){.backf .em{display:none}}
 #q,#ans{margin:0;font-weight:700;line-height:1.22;text-wrap:balance;overflow-wrap:break-word;max-width:100%;outline:none}
 #q{font-size:clamp(19px,min(7.2cqw,5.9cqh),34px)}#ans{font-weight:800;font-size:clamp(24px,min(10cqw,8cqh),46px)}
 #card footer{display:grid;gap:10px;padding:12px 16px max(20px,env(safe-area-inset-bottom));width:100%;max-width:760px;margin:0 auto}
 #card footer button{min-height:62px;font-size:20px}
+#toWheel{background:transparent;color:var(--ivory);border:2px solid var(--ivory);font-size:17px;min-height:52px;display:flex;align-items:center;justify-content:center;gap:10px;width:100%;margin-top:6px}#toWheel[hidden]{display:none}@media(max-height:620px){#wait{min-height:0;font-size:15px}#card footer{gap:4px;padding-top:6px;padding-bottom:10px}#toWheel{min-height:44px!important;padding:6px}#acts{gap:7px!important}#acts button{min-height:46px!important}}#toWheel svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.4}
 #undo{display:flex;align-items:center;gap:4px;padding:8px 14px 8px 8px}#card header button svg,#acts svg{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round}
 #acts{width:100%;display:grid;gap:10px;margin-top:2cqh}#acts button{min-height:54px;font-size:18px;position:relative;z-index:1}#reveal{display:flex;align-items:center;justify-content:center;gap:10px;background:transparent;color:var(--k);border:2px solid var(--k)}
 #marks{display:grid;grid-template-columns:1fr 1fr;gap:10px}#marks button{display:flex;align-items:center;justify-content:center;gap:10px}#right{background:var(--ivory);color:#2a0610}
@@ -86,12 +88,13 @@ hr{border:0;border-top:2px solid #5e1a2b;margin:22px 0}#wait{margin:0;min-height
 <p>Or open this page on it, tap <b>Join a game</b> and enter <b id="gc"></b></p>
 <p><b>In the game:</b> <span id="who"></span></p>
 <button id="done" class="go">Done, let’s play</button>
-<button id="leave">Leave this game</button>
+<button id="leave">Leave on this phone only</button>
 </div></div>
 <p id="msg" role="status">Loading the questions…</p>
 <svg id="wheel" viewBox="-260 -260 520 520" role="group" aria-label="Pick a category"></svg>
 <button id="undoHome" hidden></button>
 <fieldset id="lvBox"><legend>Question level</legend><div class="seg" id="lv"></div></fieldset>
+<button id="end" hidden>End game</button>
 <details id="setup"><summary>Settings</summary><div class="set">
 <fieldset><legend>Art &amp; Literature wedge on your board</legend><div class="seg" id="art"></div></fieldset>
 <p id="count"></p>
@@ -105,7 +108,7 @@ hr{border:0;border-top:2px solid #5e1a2b;margin:22px 0}#wait{margin:0;min-height
 <div class="face front"><svg viewBox="-32 -32 64 64" class="em" aria-hidden="true"></svg><h2 id="q" tabindex="-1"></h2><i class="shade"></i></div>
 <div class="face backf"><svg viewBox="-32 -32 64 64" class="em" aria-hidden="true"></svg><p id="ans"></p><div id="acts"><button id="reveal"><svg viewBox="-12 -12 24 24" aria-hidden="true"><path d="M-10 0C-5-8 5-8 10 0C5 8-5 8-10 0"/><circle r="3"/></svg>Reveal to everyone</button><div id="marks"><button id="right"><svg viewBox="-12 -12 24 24" aria-hidden="true"><path d="M-8 0L-2 6L9-6"/></svg>Right</button><button id="wrong"><svg viewBox="-12 -12 24 24" aria-hidden="true"><path d="M-7-7L7 7M7-7L-7 7"/></svg>Wrong</button></div></div><i class="shade"></i></div>
 </div></div></main>
-<footer><p id="wait"></p></footer>
+<footer><p id="wait"></p><button id="toWheel"><svg viewBox="-12 -12 24 24" aria-hidden="true"><circle r="10"/><path d="M0-10V10M-8.7-5L8.7 5M-8.7 5L8.7-5"/></svg>Back to the wheel</button></footer>
 </section>
 <script src="relays.js"></script><script src="mqtt.js"></script><script src="qrcode.js"></script>
 <script>
@@ -145,10 +148,10 @@ const b64=u=>btoa(String.fromCharCode(...u)),un64=s=>Uint8Array.from(atob(s),c=>
 const sha=async s=>new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s)));
 async function seal(k,o){const iv=crypto.getRandomValues(new Uint8Array(12)),c=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},k,new TextEncoder().encode(JSON.stringify(o))));return b64(iv)+'.'+b64(c)}
 async function unseal(k,s){const [a,b]=s.split('.');return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:un64(a)},k,un64(b))))}
-const UNDO={draw:'question',show:'reveal',right:'Right',wrong:'Wrong',skip:'skip'};
+const UNDO={draw:'question',show:'reveal',right:'Right',wrong:'Wrong',skip:'skip',leave:'back to wheel'};
 const nm=s=>String(s??'').trim().slice(0,16);
 function clean(x){
- const g=fresh();g.ep=x.ep>>>0;g.n=x.n>>>0;g.by=String(x.by).slice(0,12);g.lv=x.lv==='easier'?'easier':'regular';
+ const g=fresh();g.ep=x.ep>>>0;g.n=x.n>>>0;g.by=String(x.by).slice(0,12);g.lv=x.lv==='easier'?'easier':'regular';g.over=nm(x.over);
  for(const c of C)g.used[c.id]=[...new Set((x.used?.[c.id]||[]).filter(j=>/^[0-9a-z]{1,7}$/.test(j)).slice(0,1500))];
  const ok=j=>/^[0-9a-z]{1,7}$/.test(j),Q=q=>q&&C[q.i]&&ok(q.j)?{i:q.i,j:q.j,open:!!q.open,again:!!q.again,pid:String(q.pid).slice(0,12),name:nm(q.name)}:null;
  g.cur=Q(x.cur);g.skip=(Array.isArray(x.skip)?x.skip:[]).filter(ok).slice(-20);
@@ -158,7 +161,7 @@ function clean(x){
 const newer=(a,b)=>a.n>b.n||(a.n===b.n&&a.by>b.by);
 const size=g=>C.reduce((a,c)=>a+(g.used[c.id]||[]).length,0);
 function merge(a,b){
- const m=newer(b,a)?b:a,o={ep:Math.max(a.ep,b.ep),n:m.n,by:m.by,lv:m.lv,cur:m.cur,log:m.log||[],skip:m.skip||[],used:{}};
+ const m=newer(b,a)?b:a,o={ep:Math.max(a.ep,b.ep),n:m.n,by:m.by,lv:m.lv,over:a.over||b.over||'',cur:m.cur,log:m.log||[],skip:m.skip||[],used:{}};
  for(const c of C)o.used[c.id]=[...new Set([a,b].filter(g=>g.ep===o.ep).flatMap(g=>g.used[c.id]||[]))];
  return o;
 }
@@ -187,7 +190,8 @@ async function connect(){
    if(S.joining){S.joining=false;S.g.ep=r.ep}
    const o=merge(S.g,r),moved=newer(r,S.g)||r.ep>S.g.ep;
    const behind=newer(o,r)||o.ep>r.ep||size(o)>size(r);
-   S.g=o;save();if(moved)show();else count();level();sync();
+   S.g=o;save();if(o.over){quit(o.over==='Someone'?'This game has ended.':o.over+' ended the game.');return}
+   if(moved)show();else count();level();sync();
    if(behind){clearTimeout(t.fix);t.fix=setTimeout(()=>{if(net===t)sendG()},400+Math.random()*900)}
   });
  }
@@ -200,21 +204,32 @@ let hid=0;
 document.addEventListener('visibilitychange',()=>{if(document.hidden)hid=Date.now();else{awake();if(S.code&&Date.now()-hid>8000)connect()}});
 addEventListener('online',()=>S.code&&connect());
 let lock=null;async function awake(){try{if(!lock||lock.released)lock=await navigator.wakeLock.request('screen')}catch{}}
+// back to playing alone; every question used so far stays used on this phone
+let ended='';
+function quit(msg){disconnect();ended=msg;S.code='';S.joining=false;S.g={...fresh(),used:S.g.used,lv:S.g.lv};save();try{history.replaceState(null,'','#')}catch{}show();setup()}
+let ending=0;const calm=()=>{clearTimeout(ending);ending=0;$('end').classList.remove('sure');$('end').textContent='End game'};
+async function endGame(){
+ if(!net||!net.cs.some(c=>c.connected)){$('end').textContent='Not connected. Try again in a moment';clearTimeout(ending);ending=0;setTimeout(calm,3500);return}
+ if(!ending){$('end').classList.add('sure');$('end').textContent='Tap again to end it for everyone';ending=setTimeout(calm,5000);return}
+ calm();const t=net;S.g.over=S.name||'Someone';S.g.cur=null;S.g.n++;S.g.by=S.pid;$('end').disabled=true;
+ await sendG();setTimeout(()=>{$('end').disabled=false;if(net===t)quit('Game over. Thanks for playing!')},900);
+}
 function join(code,keep){
+ ended='';
  S.code=code;S.joining=!keep;S.g={...fresh(),used:S.g.used,...(keep?{lv:S.g.lv,n:1,by:S.pid}:{})};
  S.name=nm($('me1').value)||S.name;save();try{history.replaceState(null,'','#'+code)}catch{}
  show();setup();connect();
 }
 function status(){
  const on=net&&net.cs.some(c=>c.connected),names=[...peers.values()].map(p=>p.name||'Someone');
- $('party').hidden=!LIVE;$('pick').hidden=!!S.code;$('gameBtn').hidden=!S.code;$('gc').textContent=S.code;
+ $('party').hidden=!LIVE;$('pick').hidden=!!S.code;$('gameBtn').hidden=$('end').hidden=!S.code;$('gc').textContent=S.code;
  if(S.code)$('jf').hidden=true;else $('live').hidden=true;
  $('who').textContent=[(S.name||'You')+(S.name?' (you)':''),...names].join(', ');
  $('gameBtn').textContent=on?`Game ${S.code}: ${names.length+1} phone${names.length?'s':''} in. Add more`:`Game ${S.code}: connecting…`;
  $('gameBtn').setAttribute('aria-expanded',!$('live').hidden);
  const last=(S.g.log||[]).at(-1),L=last&&last.did;
  $('undoHome').hidden=!L;if(L)$('undoHome').textContent='Undo “'+UNDO[L]+'”';
- if(D)$('msg').textContent=L==='right'&&(!S.code||on)?'Right! Go again.':L==='wrong'&&(!S.code||on)?'Not this time. Next player.':!S.code?'Land on a colour, tap it here, and read the question aloud.':!on?'Not connected to the other phones yet. You can still draw questions.':!net.synced?'Joining the game…':'Land on a colour and tap it. The question appears on every phone.';
+ if(D)$('msg').textContent=ended&&!S.code?ended+' Start a new one any time.':L==='right'&&(!S.code||on)?'Right! Go again.':L==='wrong'&&(!S.code||on)?'Not this time. Next player.':!S.code?'Land on a colour, tap it here, and read the question aloud.':!on?'Not connected to the other phones yet. You can still draw questions.':!net.synced?'Joining the game…':'Land on a colour and tap it. The question appears on every phone.';
 }
 
 function wheel(){
@@ -235,17 +250,19 @@ function draw(i,what='draw'){
  const rested=pool.filter(j=>!rest.has(j));if(rested.length)pool=rested;
  const t=Math.min(...pool.map(turn));pool=pool.filter(j=>turn(j)===t);
  const j=pool[Math.floor(Math.random()*pool.length)];
- did(what);S.g.cur={i,j,open:false,again,pid:S.pid,name:S.name};commit();
+ ended='';did(what);S.g.cur={i,j,open:false,again,pid:S.pid,name:S.name};commit();
 }
 // a question counts as asked once it is revealed or marked; turning the card is private and costs nothing
 const asked=()=>{const q=cur(),k=C[q.i].id;S.g.used[k]=[...new Set([...(S.g.used[k]||[]),q.j])]};
 function reveal(){asked();did('show');cur().open=true;commit()}
 function mark(what){asked();did(what);S.g.cur=null;commit()}
 function skip(){const q=cur();S.g.skip=[...(S.g.skip||[]),q.j].slice(-20);draw(q.i,'skip')}
+// straight back to the wheel; an unrevealed question goes back in the deck like a skip
+function leave(){const q=cur();if(!q.open)S.g.skip=[...(S.g.skip||[]),q.j].slice(-20);did('leave');S.g.cur=null;commit()}
 function undo(){
  const l=(S.g.log||[]).at(-1);if(!l)return;S.g.log=S.g.log.slice(0,-1);
  S.g.cur=l.cur&&{...l.cur,pid:S.pid,name:S.name};
- if(l.did==='skip'&&l.cur)S.g.skip=S.g.skip.filter(j=>j!==l.cur.j);
+ if((l.did==='skip'||l.did==='leave')&&l.cur)S.g.skip=S.g.skip.filter(j=>j!==l.cur.j);
  commit();
  if(l.did==='right'||l.did==='wrong')turnTo(180,false);
 }
@@ -257,7 +274,7 @@ function show(){
  s.setProperty('--c',c.c);s.setProperty('--k',c.k);
  for(const e of document.querySelectorAll('.em'))e.innerHTML=c.i;$('name').textContent=c.n;
  $('q').textContent=r[0];$('acts').hidden=!mine;$('reveal').hidden=q.open;
- $('undo').hidden=!mine;$('skip').hidden=q.open||!mine;$('take').hidden=mine;
+ $('undo').hidden=!mine;$('skip').hidden=q.open||!mine;$('take').hidden=mine;$('toWheel').hidden=!mine;
  $('wait').textContent=mine?(q.open?(S.code?'Everyone can see the answer now.':'Mark it on the back of the card.'):S.code?'Slide or tap the card to turn it. Only you see the answer.':'Slide or tap the card to turn it.'):(q.name||'Another player')+(q.open?' is marking this one.':' has the answer. It shows here if they reveal it.');
  if(!S.code)$('reveal').hidden=true;
  $('note').hidden=!q.again;
@@ -321,7 +338,7 @@ function setup(){
 }
 $('wheel').onclick=e=>{const g=e.target.closest('g[role]');if(g)draw(+g.dataset.i)};
 $('wheel').onkeydown=e=>{const g=e.target.closest('g[role]');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();draw(+g.dataset.i)}};
-$('reveal').onclick=reveal;$('skip').onclick=skip;$('right').onclick=()=>mark('right');$('wrong').onclick=()=>mark('wrong');
+$('reveal').onclick=reveal;$('skip').onclick=skip;$('toWheel').onclick=leave;$('right').onclick=()=>mark('right');$('wrong').onclick=()=>mark('wrong');
 $('undo').onclick=$('undoHome').onclick=undo;
 $('take').onclick=()=>{const q=cur();q.pid=S.pid;q.name=S.name;commit()};
 $('reset').onclick=()=>{if(!sure){sure=true;$('reset').textContent=S.code?'Tap again to put them back for everyone':'Tap again to put them all back';return}S.g.ep++;S.g.used={};commit()};
@@ -331,7 +348,7 @@ $('start').onclick=()=>{$('live').hidden=false;join(Array.from(crypto.getRandomV
 const asCode=s=>{s=s.toUpperCase().replace(/[^A-Z]/g,'');return s.length===6&&[...s].every(c=>ABC.includes(c))?s:''};
 $('jf').onsubmit=e=>{e.preventDefault();const c=asCode($('code').value);$('jerr').hidden=!!c;if(c)join(c);else $('jerr').textContent='Codes are 6 letters with no vowels. Check it on the first phone.'};
 $('me1').onchange=$('me2').onchange=e=>{S.name=nm(e.target.value);save();hi();status()};
-$('leave').onclick=()=>{hi({bye:1}).finally(()=>setTimeout(()=>{disconnect();S.code='';S.g.cur=null;save();try{history.replaceState(null,'','#')}catch{}setup()},150))};
+$('leave').onclick=()=>{hi({bye:1}).finally(()=>setTimeout(()=>quit('You left the game.'),150))};$('end').onclick=endGame;
 const fromLink=()=>{const c=LIVE&&asCode(location.hash.slice(1));if(c&&c!==S.code){join(c);if(!S.name){$('live').hidden=false;status()}return true}};
 addEventListener('hashchange',fromLink);
 try{navigator.storage?.persist?.().catch(()=>{})}catch{}
