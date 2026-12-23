@@ -14,7 +14,7 @@ button{font:700 17px/1.2 Figtree,system-ui,sans-serif;min-height:48px;border:0;b
 :focus-visible{outline:4px solid var(--ivory);outline-offset:3px}
 #home{min-height:100%;display:flex;flex-direction:column;align-items:center;padding:22px 16px 0;text-align:center}
 h1{font:400 clamp(38px,11vw,56px)/1.05 Shrikhand,Georgia,serif;margin:0}
-#home>p{margin:8px 0 16px;max-width:34ch}
+#home>p{margin:12px 0 14px;max-width:34ch}
 #wheel{width:min(100%,520px,72vh);min-width:min(100%,300px);display:block;margin-bottom:22px;filter:none}
 #wheel g[role]{cursor:pointer;outline:none}
 #wheel g[role]:focus-visible path.w{stroke:#000;stroke-width:7}
@@ -35,8 +35,10 @@ fieldset{border:0;margin:0 0 18px;padding:0}legend{font-weight:700;padding:0;mar
 label{display:block;font-weight:700;margin-bottom:6px}
 input{font:500 18px Figtree,system-ui,sans-serif;width:100%;min-height:48px;border:0;border-radius:14px;padding:10px 14px;background:var(--ivory);color:#2a0610;margin-bottom:14px}
 #code{text-transform:uppercase;font-weight:800}.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
-.go{background:var(--ivory);color:#35060f}#start{width:100%;margin-bottom:22px}
-#leave{background:#5e1a2b;color:var(--ivory);width:100%}.mid{text-align:center}#gc{font-size:24px;letter-spacing:.06em}
+.go{background:var(--ivory);color:#35060f}#party{width:100%;max-width:440px;margin:14px 0 2px}#pick{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#pick button{min-height:58px;padding:10px 8px}#start{background:var(--ivory);color:#35060f}#joinBtn,#gameBtn{background:transparent;color:var(--ivory);border:2px solid var(--ivory)}#gameBtn{width:100%}
+#jf,#live{background:var(--deep);border-radius:18px;padding:18px 16px;margin-top:12px;text-align:left}#jf .go,#done{width:100%}#done{margin-bottom:10px}#jerr{margin:0 0 12px;font-weight:700}
+#leave{background:#5e1a2b;color:var(--ivory);width:100%}#gc{font-size:24px;letter-spacing:.06em}
 #qr{background:#fff;border-radius:14px;width:220px;margin:4px auto 12px;padding:4px}#qr svg{display:block;width:100%;height:auto}
 hr{border:0;border-top:2px solid #5e1a2b;margin:22px 0}#wait{margin:0;min-height:2.9em;font-weight:700;text-align:center}
 #count{font-variant-numeric:tabular-nums}
@@ -71,26 +73,26 @@ hr{border:0;border-top:2px solid #5e1a2b;margin:22px 0}#wait{margin:0;min-height
 </style></head><body>
 <section id="home">
 <h1>Jury Pursuit</h1>
+<div id="party">
+<div id="pick"><button id="start">Start a group game</button><button id="joinBtn" aria-expanded="false">Join a game</button></div>
+<form id="jf" hidden><label for="me1">Your name</label><input id="me1" maxlength="16" autocomplete="given-name" placeholder="Name the others will see">
+<label for="code">Game code from the first phone</label><input id="code" maxlength="8" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="6 letters">
+<p id="jerr" role="alert" hidden></p><button class="go">Join</button></form>
+<button id="gameBtn" aria-expanded="false" hidden></button>
+<div id="live" hidden>
+<label for="me2">Your name</label><input id="me2" maxlength="16" autocomplete="given-name" placeholder="Name the others will see">
+<p><b>To add a phone:</b> point its camera at this square and tap the link.</p>
+<div id="qr"></div>
+<p>Or open this page on it, tap <b>Join a game</b> and enter <b id="gc"></b></p>
+<p><b>In the game:</b> <span id="who"></span></p>
+<button id="done" class="go">Done, let’s play</button>
+<button id="leave">Leave this game</button>
+</div></div>
 <p id="msg" role="status">Loading the questions…</p>
 <svg id="wheel" viewBox="-260 -260 520 520" role="group" aria-label="Pick a category"></svg>
 <button id="undoHome" hidden></button>
 <fieldset id="lvBox"><legend>Question level</legend><div class="seg" id="lv"></div></fieldset>
-<details id="setup"><summary id="sum">Play together on several phones</summary><div class="set">
-<div id="solo">
-<p>Everyone in the game sees the same question, and the answer appears on all phones at once.</p>
-<label for="me1">Your name</label><input id="me1" maxlength="16" autocomplete="given-name" placeholder="Name the others will see">
-<button id="start" class="go">Start a new game</button>
-<form id="jf"><label for="code">Or join with a code</label><div class="row"><input id="code" maxlength="8" autocapitalize="characters" autocomplete="off" spellcheck="false"><button class="go">Join</button></div></form>
-<p id="jerr" role="alert" hidden></p>
-</div>
-<div id="live" hidden>
-<div id="qr"></div>
-<p class="mid">Others scan this, or enter code <b id="gc"></b></p>
-<label for="me2">Your name</label><input id="me2" maxlength="16" autocomplete="given-name" placeholder="Name the others will see">
-<p><b>Playing now</b><br><span id="who"></span></p>
-<button id="leave">Leave this game</button>
-</div>
-<hr>
+<details id="setup"><summary>Settings</summary><div class="set">
 <fieldset><legend>Art &amp; Literature wedge on your board</legend><div class="seg" id="art"></div></fieldset>
 <p id="count"></p>
 <button id="reset">Put all used questions back</button>
@@ -205,9 +207,11 @@ function join(code,keep){
 }
 function status(){
  const on=net&&net.cs.some(c=>c.connected),names=[...peers.values()].map(p=>p.name||'Someone');
- $('solo').hidden=!!S.code||!LIVE;$('live').hidden=!S.code;$('gc').textContent=S.code;
+ $('party').hidden=!LIVE;$('pick').hidden=!!S.code;$('gameBtn').hidden=!S.code;$('gc').textContent=S.code;
+ if(S.code)$('jf').hidden=true;else $('live').hidden=true;
  $('who').textContent=[(S.name||'You')+(S.name?' (you)':''),...names].join(', ');
- $('sum').textContent=!LIVE?'Settings':!S.code?'Play together on several phones':on?`Game ${S.code}: ${names.length+1} phone${names.length?'s':''} connected`:`Game ${S.code}: connecting…`;
+ $('gameBtn').textContent=on?`Game ${S.code}: ${names.length+1} phone${names.length?'s':''} in. Add more`:`Game ${S.code}: connecting…`;
+ $('gameBtn').setAttribute('aria-expanded',!$('live').hidden);
  const last=(S.g.log||[]).at(-1),L=last&&last.did;
  $('undoHome').hidden=!L;if(L)$('undoHome').textContent='Undo “'+UNDO[L]+'”';
  if(D)$('msg').textContent=L==='right'&&(!S.code||on)?'Right! Go again.':L==='wrong'&&(!S.code||on)?'Not this time. Next player.':!S.code?'Land on a colour, tap it here, and read the question aloud.':!on?'Not connected to the other phones yet. You can still draw questions.':!net.synced?'Joining the game…':'Land on a colour and tap it. The question appears on every phone.';
@@ -321,12 +325,14 @@ $('reveal').onclick=reveal;$('skip').onclick=skip;$('right').onclick=()=>mark('r
 $('undo').onclick=$('undoHome').onclick=undo;
 $('take').onclick=()=>{const q=cur();q.pid=S.pid;q.name=S.name;commit()};
 $('reset').onclick=()=>{if(!sure){sure=true;$('reset').textContent=S.code?'Tap again to put them back for everyone':'Tap again to put them all back';return}S.g.ep++;S.g.used={};commit()};
-$('start').onclick=()=>join(Array.from(crypto.getRandomValues(new Uint8Array(6)),b=>ABC[b%20]).join(''),true);
+$('joinBtn').onclick=()=>{const f=$('jf');f.hidden=!f.hidden;$('joinBtn').setAttribute('aria-expanded',!f.hidden);if(!f.hidden)$(S.name?'code':'me1').focus()};
+$('gameBtn').onclick=$('done').onclick=()=>{$('live').hidden=!$('live').hidden;status()};
+$('start').onclick=()=>{$('live').hidden=false;join(Array.from(crypto.getRandomValues(new Uint8Array(6)),b=>ABC[b%20]).join(''),true)};
 const asCode=s=>{s=s.toUpperCase().replace(/[^A-Z]/g,'');return s.length===6&&[...s].every(c=>ABC.includes(c))?s:''};
 $('jf').onsubmit=e=>{e.preventDefault();const c=asCode($('code').value);$('jerr').hidden=!!c;if(c)join(c);else $('jerr').textContent='Codes are 6 letters with no vowels. Check it on the first phone.'};
 $('me1').onchange=$('me2').onchange=e=>{S.name=nm(e.target.value);save();hi();status()};
 $('leave').onclick=()=>{hi({bye:1}).finally(()=>setTimeout(()=>{disconnect();S.code='';S.g.cur=null;save();try{history.replaceState(null,'','#')}catch{}setup()},150))};
-const fromLink=()=>{const c=LIVE&&asCode(location.hash.slice(1));if(c&&c!==S.code){join(c);if(!S.name)$('setup').open=true;return true}};
+const fromLink=()=>{const c=LIVE&&asCode(location.hash.slice(1));if(c&&c!==S.code){join(c);if(!S.name){$('live').hidden=false;status()}return true}};
 addEventListener('hashchange',fromLink);
 try{navigator.storage?.persist?.().catch(()=>{})}catch{}
 async function load(){

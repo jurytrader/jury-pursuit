@@ -12,10 +12,10 @@ const site=http.createServer((q,r)=>{const f=q.url.split(/[?#]/)[0].replace(/^\/
  const turn=async p=>{await p.click('#flip',{position:{x:300,y:60}});await p.waitForTimeout(480);if(await vis(p,'#reveal'))await p.click('#reveal')};
  const a=await phone();await shot(a,'1home');
  await a.click('#wheel g[data-i="4"]');assert(await vis(a,'#q'));await shot(a,'2q');await turn(a);await a.waitForTimeout(400);await shot(a,'3a');await a.click('#right');assert(await vis(a,'#home'));
- await a.click('#sum');await a.fill('#me1','Dad');await a.click('#start');await a.waitForFunction(()=>/1 phone/.test(document.getElementById('sum').textContent));await a.waitForTimeout(2200);
- await a.screenshot({path:'/tmp/4setup.png',fullPage:true});const code=await txt(a,'#gc');
- const m=await phone('#'+code);const k=await phone('',360,640);await k.click('#sum');await k.fill('#me1','Kai');await k.fill('#code',code.toLowerCase());await k.click('#jf button');
- await a.waitForFunction(()=>/3 phones/.test(document.getElementById('sum').textContent));await a.waitForTimeout(2200);
+ await a.click('#start');await a.fill('#me2','Dad');await a.press('#me2','Tab');await a.waitForFunction(()=>/1 phone/.test(document.getElementById('gameBtn').textContent));await a.waitForTimeout(2200);
+ await a.screenshot({path:'/tmp/4setup.png',fullPage:true});const code=await txt(a,'#gc');await a.click('#done');await shot(a,'4in');
+ const m=await phone('#'+code);const k=await phone('',360,640);await k.click('#joinBtn');await k.fill('#me1','Kai');await k.fill('#code',code.toLowerCase());await shot(k,'4join');await k.click('#jf button');
+ await a.waitForFunction(()=>/3 phones/.test(document.getElementById('gameBtn').textContent));await a.waitForTimeout(2200);
  console.log('who:',await txt(a,'#who'),'|',await txt(k,'#count'));assert.match(await txt(k,'#count'),/^1 question/);
  await k.evaluate(()=>scrollTo(0,0));await k.click('#wheel g[data-i="2"]');
  for(const p of[a,m])await p.waitForSelector('#card:not([hidden])');
@@ -43,7 +43,7 @@ const site=http.createServer((q,r)=>{const f=q.url.split(/[?#]/)[0].replace(/^\/
  await l.click('#lv [data-v=regular]');await a.waitForSelector('#lv [data-v=regular][aria-pressed=true]');await a.waitForTimeout(300);await a.click('#wheel g[data-i="4"]');assert(!easy.has(await txt(a,'#q')));
  // reset for all
  await a.evaluate(()=>{});const w=(await a.isVisible('#skip'))?a:(await k.isVisible('#skip'))?k:l;await turn(w);await w.click('#right');await a.waitForSelector('#home:not([hidden])');
- await a.click('#reset');await a.click('#reset');await l.waitForTimeout(800);for(const p of[a,k,l])assert.match(await txt(p,'#count'),/^No/);
+ await a.evaluate(()=>{document.getElementById('setup').open=true});await a.click('#reset');await a.evaluate(()=>{document.getElementById('setup').open=true});await a.click('#reset');await l.waitForTimeout(800);for(const p of[a,k,l])assert.match(await txt(p,'#count'),/^No/);
  for(const p of[a,k])assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
  // skip and undo, seen from another phone
  const cnt=async p=>parseInt(await txt(p,'#count'))||0,c0=await cnt(k);
@@ -74,8 +74,8 @@ const site=http.createServer((q,r)=>{const f=q.url.split(/[?#]/)[0].replace(/^\/
  // history: a phone that saw questions alone brings them into the game it joins, and a new game keeps them all
  const solo=await phone();for(let i=0;i<6;i++){await solo.click(`#wheel g[data-i="${i}"]`);await turn(solo);await solo.click('#right')}
  const nA=+((await txt(a,'#count')).match(/^\d+/)||[0])[0];
- await solo.click('#sum');await solo.fill('#code',code);await solo.click('#jf button');await a.waitForFunction(n=>parseInt(document.getElementById('count').textContent)===n,nA+6,{timeout:8000});
- await a.click('#leave');await a.waitForTimeout(500);await a.click('#start');await a.waitForTimeout(2500);assert.equal(parseInt(await txt(a,'#count')),nA+6);
+ await solo.click('#joinBtn');await solo.fill('#code',code);await solo.click('#jf button');await a.waitForFunction(n=>parseInt(document.getElementById('count').textContent)===n,nA+6,{timeout:8000});
+ await a.click('#gameBtn');await a.click('#leave');await a.waitForTimeout(500);await a.click('#start');await a.waitForTimeout(2500);assert.equal(parseInt(await txt(a,'#count')),nA+6);
  // years: 70 draws a category each Christmas on phones with NO memory must not repeat for five years
  const seenQ=new Map();
  for(let y=2026;y<2031;y++){const c=await b.newContext();const p=await c.newPage();await p.clock.setFixedTime(new Date(y,11,25,20));await p.route('**/fonts.g*/**',r=>r.abort());await p.goto('http://localhost:8000/');await p.waitForFunction(()=>/Land/.test(document.getElementById('msg').textContent));

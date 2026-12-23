@@ -1,6 +1,6 @@
 # Jury Pursuit
 3,000 fresh questions (500 in each of six categories) for playing a classic wedge trivia game on the real board.
-Open the page on a phone, tap the category you landed on. "Play together" links several phones into one live game.
+Open the page on a phone, tap the category you landed on. "Start a group game" and "Join a game" link several phones into one live game.
 
 - `index.html` the game, `questions.json` the questions, `relays.js` the public MQTT relays that carry the (encrypted) game state
 - `mqtt.js` (MQTT.js 5.10.1, MIT) and `qrcode.js` (qrcode-generator 1.4.4, MIT) are third-party libraries
