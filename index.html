@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Jury Pursuit</title>
+<meta name="claude:search" content="Jury Pursuit is a phone companion for playing a classic wedge trivia board game with new questions. Tap one of six coloured wedges on a wheel (geography, entertainment, history, art and literature, science and nature, sports and leisure), read the question aloud, then reveal the answer. It holds 3,000 questions, never repeats one until they run out, and several phones can join one live game with a code or QR code so everyone sees the same question and answer. Also: trivia question generator, quiz cards, party game.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@500;700;800&family=Shrikhand&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#4d0c1e;--deep:#35060f;--ivory:#fff6e6}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ivory);font:500 17px/1.45 Figtree,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+button{font:700 17px/1.2 Figtree,system-ui,sans-serif;min-height:48px;border:0;border-radius:14px;padding:12px 18px;cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:4px solid var(--ivory);outline-offset:3px}
+#home{min-height:100%;display:flex;flex-direction:column;align-items:center;padding:22px 16px 0;text-align:center}
+h1{font:400 clamp(38px,11vw,56px)/1.05 Shrikhand,Georgia,serif;margin:0}
+#home>p{margin:8px 0 16px;max-width:34ch}
+#wheel{width:min(100%,520px,72vh);min-width:min(100%,300px);display:block;margin-bottom:22px;filter:none}
+#wheel g[role]{cursor:pointer;outline:none}
+#wheel g[role]:focus-visible path.w{stroke:#000;stroke-width:7}
+#wheel g[role]:active path.w{opacity:.8}
+#wheel text{font:800 23px Figtree,system-ui,sans-serif;text-anchor:middle}
+#wheel .hub{font:400 29px Shrikhand,Georgia,serif}
+#wheel .i{fill:none;stroke-width:5;stroke-linecap:round;stroke-linejoin:round}
+details{width:calc(100% + 32px);margin-top:auto;background:var(--deep);text-align:left}
+summary{padding:16px;min-height:52px;font-weight:700;cursor:pointer;text-align:center}
+.set{max-width:520px;margin:auto;padding:0 16px 26px}
+.set p{margin:0 0 12px}
+fieldset{border:0;margin:0 0 18px;padding:0}legend{font-weight:700;padding:0;margin-bottom:8px}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px}
+.seg button{background:#5e1a2b;color:var(--ivory);padding:10px 4px}
+.seg button[aria-pressed=true]{background:var(--ivory);color:#35060f}
+#reset{background:#5e1a2b;color:var(--ivory);width:100%}
+label{display:block;font-weight:700;margin-bottom:6px}
+input{font:500 18px Figtree,system-ui,sans-serif;width:100%;min-height:48px;border:0;border-radius:14px;padding:10px 14px;background:var(--ivory);color:#2a0610;margin-bottom:14px}
+#code{text-transform:uppercase;font-weight:800}.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+.go{background:var(--ivory);color:#35060f}#start{width:100%;margin-bottom:22px}
+#leave{background:#5e1a2b;color:var(--ivory);width:100%}.mid{text-align:center}#gc{font-size:24px;letter-spacing:.06em}
+#qr{background:#fff;border-radius:14px;width:220px;margin:4px auto 12px;padding:4px}#qr svg{display:block;width:100%;height:auto}
+hr{border:0;border-top:2px solid #5e1a2b;margin:22px 0}#wait{margin:0;font-weight:700;text-align:center}
+#count{font-variant-numeric:tabular-nums}
+#card{min-height:100%;display:flex;flex-direction:column;background:var(--c);color:var(--k)}
+#card header{display:flex;align-items:center;gap:10px;padding:12px 16px;font-weight:800;font-size:19px}
+#card header svg{width:36px;height:36px;flex:none;fill:none;stroke:currentColor;stroke-width:5;stroke-linecap:round;stroke-linejoin:round}
+#name{flex:1}
+#swap{background:transparent;color:inherit;border:2px solid currentColor;min-height:44px;padding:8px 14px;font-size:16px}
+#card main{flex:1;display:flex;flex-direction:column;justify-content:center;gap:26px;padding:16px 20px;width:100%;max-width:760px;margin:auto}
+#q{font-weight:700;font-size:clamp(27px,7.4vw,44px);line-height:1.2;margin:0;text-wrap:pretty;overflow-wrap:break-word}
+#ans{background:var(--ivory);color:#2a0610;border-radius:18px;padding:18px 20px;margin:0;font-weight:800;font-size:clamp(25px,6.6vw,38px);line-height:1.2;overflow-wrap:break-word}
+#card footer{display:grid;gap:10px;padding:12px 16px max(20px,env(safe-area-inset-bottom));width:100%;max-width:760px;margin:0 auto}
+#card footer button{min-height:62px;font-size:20px}
+#show,#back{background:#2a0610;color:var(--ivory)}
+#again{background:transparent;color:inherit;border:2px solid currentColor}
+#card :focus-visible{outline-color:#2a0610}
+#note{margin:0;font-weight:700}
+@media(prefers-reduced-motion:no-preference){#ans:not([hidden]){animation:up .22s ease-out}@keyframes up{from{transform:translateY(14px);opacity:0}}}
+</style></head><body>
+<section id="home">
+<h1>Jury Pursuit</h1>
+<p id="msg" role="status">Loading the questions…</p>
+<svg id="wheel" viewBox="-260 -260 520 520" role="group" aria-label="Pick a category"></svg>
+<details id="setup"><summary id="sum">Play together on several phones</summary><div class="set">
+<div id="solo">
+<p>Everyone in the game sees the same question, and the answer appears on all phones at once.</p>
+<label for="me1">Your name</label><input id="me1" maxlength="16" autocomplete="given-name" placeholder="Name the others will see">
+<button id="start" class="go">Start a new game</button>
+<form id="jf"><label for="code">Or join with a code</label><div class="row"><input id="code" maxlength="8" autocapitalize="characters" autocomplete="off" spellcheck="false"><button class="go">Join</button></div></form>
+<p id="jerr" role="alert" hidden></p>
+</div>
+<div id="live" hidden>
+<div id="qr"></div>
+<p class="mid">Others scan this, or enter code <b id="gc"></b></p>
+<label for="me2">Your name</label><input id="me2" maxlength="16" autocomplete="given-name" placeholder="Name the others will see">
+<p><b>Playing now</b><br><span id="who"></span></p>
+<button id="leave">Leave this game</button>
+</div>
+<hr>
+<fieldset><legend>Art &amp; Literature wedge on your board</legend><div class="seg" id="art"></div></fieldset>
+<p id="count"></p>
+<button id="reset">Put all used questions back</button>
+</div></details>
+</section>
+<section id="card" hidden>
+<header><svg viewBox="-32 -32 64 64" id="icon" aria-hidden="true"></svg><span id="name"></span><button id="swap">Swap question</button></header>
+<main><p id="note" hidden>You have used every question in this category, so they are starting over.</p><h2 id="q" tabindex="-1"></h2><p id="ans" role="status" hidden></p></main>
+<footer><p id="wait" hidden></p><button id="show">Show answer</button><button id="back" hidden>Back to the wheel</button><button id="again" hidden></button></footer>
+</section>
+<script src="relays.js"></script><script src="mqtt.js"></script><script src="qrcode.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i);
+const C=[
+ {id:'geography',n:'Geography',t:['Geography'],c:'#1f6fd6',k:'#fff',i:'<circle r="24"/><path d="M-24 0H24M0-24C-15-10-15 10 0 24M0-24C15-10 15 10 0 24"/>'},
+ {id:'entertainment',n:'Entertainment',t:['Entertain-','ment'],c:'#f58ab8',k:'#2a0610',i:'<rect x="-25" y="-8" width="50" height="31" rx="3"/><path d="M-25-9L22-23M-10-13l6 9M7-18l6 9"/>'},
+ {id:'history',n:'History',t:['History'],c:'#ffcf24',k:'#2a0610',i:'<path d="M-18-24H18M-18 24H18M-13-24C-13-6-3-6-3 0S-13 6-13 24M13-24C13-6 3-6 3 0S13 6 13 24M-6 17H6"/>'},
+ {id:'arts',n:'Art & Literature',t:['Art &','Literature'],c:'#8a5230',k:'#fff',i:'<path d="M0-15C-8-22-18-22-26-19V17C-18 14-8 14 0 21C8 14 18 14 26 17V-19C18-22 8-22 0-15V21"/>'},
+ {id:'science',n:'Science & Nature',t:['Science &','Nature'],c:'#12804a',k:'#fff',i:'<path d="M-20 22C-26-12 0-24 24-22C26 4 10 24-14 14M-22 26C-14 8-4-2 9-9"/>'},
+ {id:'sports',n:'Sports & Leisure',t:['Sports &','Leisure'],c:'#ff8126',k:'#2a0610',i:'<circle r="24"/><path d="M-17-17C-5-8-5 8-17 17M17-17C5-8 5 8 17 17M0-24V24"/>'}];
+const KEY='jury-pursuit-2',N=500,rid=()=>[...crypto.getRandomValues(new Uint8Array(6))].map(b=>b.toString(16).padStart(2,'0')).join('');
+// g is the shared game: ep = times the deck was refilled, used = asked question numbers, cur = question on the table, n = move number
+const fresh=()=>({ep:0,used:{},cur:null,n:0,by:''});
+let S={art:'brown',name:'',code:'',pid:rid(),g:fresh()};
+try{S=Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch{}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
+let D=null;
+const cur=()=>S.g.cur;
+const artColour=()=>{C[3].c=S.art==='purple'?'#7440b8':'#8a5230'};
+
+/* ---- live game: every message is the whole game state, merged on arrival, so order, loss and duplicates do no harm ---- */
+const ABC='BCDFGHJKLMNPQRSTVWXZ';
+// the claude.ai preview cannot reach the relays, so live play is offered only on the game's own address
+const LIVE=/(^|\.)(github\.io|localhost)$/.test(location.hostname);
+let net=null;const peers=new Map();
+const b64=u=>btoa(String.fromCharCode(...u)),un64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const sha=async s=>new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s)));
+async function seal(k,o){const iv=crypto.getRandomValues(new Uint8Array(12)),c=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},k,new TextEncoder().encode(JSON.stringify(o))));return b64(iv)+'.'+b64(c)}
+async function unseal(k,s){const [a,b]=s.split('.');return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:un64(a)},k,un64(b))))}
+const nm=s=>String(s??'').trim().slice(0,16);
+function clean(x){
+ const g=fresh();g.ep=x.ep>>>0;g.n=x.n>>>0;g.by=String(x.by).slice(0,12);
+ for(const c of C)g.used[c.id]=[...new Set((x.used?.[c.id]||[]).filter(j=>Number.isInteger(j)&&j>=0&&j<N))];
+ const q=x.cur;if(q&&C[q.i]&&Number.isInteger(q.j)&&q.j>=0&&q.j<N)g.cur={i:q.i,j:q.j,open:!!q.open,again:!!q.again,pid:String(q.pid).slice(0,12),name:nm(q.name)};
+ return g;
+}
+const newer=(a,b)=>a.n>b.n||(a.n===b.n&&a.by>b.by);
+const size=g=>C.reduce((a,c)=>a+(g.used[c.id]||[]).length,0);
+function merge(a,b){
+ const m=newer(b,a)?b:a,o={ep:Math.max(a.ep,b.ep),n:m.n,by:m.by,cur:m.cur,used:{}};
+ for(const c of C)o.used[c.id]=[...new Set([a,b].filter(g=>g.ep===o.ep).flatMap(g=>g.used[c.id]||[]))];
+ return o;
+}
+async function send(topic,o,retain){if(!net)return;const t=net,s=await seal(t.key,o);for(const c of t.cs)if(c.connected)c.publish(t.base+topic,s,{qos:1,retain})}
+const sendG=()=>send('/g',S.g,true),hi=x=>send('/p',{pid:S.pid,name:S.name,...x},false);
+function commit(){S.g.n++;S.g.by=S.pid;save();show();sendG()}
+async function connect(){
+ disconnect();if(!S.code||!self.mqtt||!crypto.subtle){status();return}
+ const h=await sha('jury-pursuit:'+S.code),key=await crypto.subtle.importKey('raw',await sha('key:'+S.code),'AES-GCM',false,['encrypt','decrypt']);
+ const t=net={key,base:'jurypursuit/'+[...h.slice(0,12)].map(b=>b.toString(16).padStart(2,'0')).join(''),cs:[],synced:false};
+ const sync=()=>{if(net===t&&!t.synced){t.synced=true;sendG();status()}};
+ for(const url of RELAYS){
+  const c=mqtt.connect(url,{clientId:'jp'+rid(),keepalive:30,reconnectPeriod:2500,connectTimeout:8000,clean:true});t.cs.push(c);
+  c.on('connect',()=>{c.subscribe([t.base+'/g',t.base+'/p'],{qos:1},()=>{if(net!==t)return;hi({ask:1});setTimeout(()=>{sync();if(net===t)sendG()},1500)});status()});
+  c.on('close',status);c.on('error',()=>{});
+  c.on('message',async(topic,m)=>{
+   let x;try{x=await unseal(key,m.toString())}catch{return}
+   if(net!==t||!x||typeof x!=='object')return;
+   if(topic.endsWith('/p')){
+    const id=String(x.pid).slice(0,12);if(id===S.pid)return;
+    if(x.bye)peers.delete(id);else peers.set(id,{name:nm(x.name),at:Date.now()});
+    if(x.ask)hi();status();return;
+   }
+   const r=clean(x),o=merge(S.g,r),moved=newer(r,S.g)||r.ep>S.g.ep;
+   const behind=newer(o,r)||o.ep>r.ep||size(o)>size(r);
+   S.g=o;save();if(moved)show();else count();sync();
+   if(behind){clearTimeout(t.fix);t.fix=setTimeout(()=>{if(net===t)sendG()},400+Math.random()*900)}
+  });
+ }
+ t.beat=setInterval(()=>{hi();for(const [k,p] of peers)if(Date.now()-p.at>50000)peers.delete(k);status()},18000);
+ setTimeout(()=>{if(net===t&&!t.synced){t.synced=true;status()}},7000);
+ status();
+}
+function disconnect(){const t=net;net=null;peers.clear();if(t){clearInterval(t.beat);clearTimeout(t.fix);t.cs.forEach(c=>c.end(true))}}
+let hid=0;
+document.addEventListener('visibilitychange',()=>{if(document.hidden)hid=Date.now();else{awake();if(S.code&&Date.now()-hid>8000)connect()}});
+addEventListener('online',()=>S.code&&connect());
+let lock=null;async function awake(){try{if(!lock||lock.released)lock=await navigator.wakeLock.request('screen')}catch{}}
+function join(code,keep){
+ S.code=code;if(!keep)S.g=fresh();else S.g={...fresh(),used:S.g.used,n:1,by:S.pid};
+ S.name=nm($('me1').value)||S.name;save();try{history.replaceState(null,'','#'+code)}catch{}
+ show();setup();connect();
+}
+function status(){
+ const on=net&&net.cs.some(c=>c.connected),names=[...peers.values()].map(p=>p.name||'Someone');
+ $('solo').hidden=!!S.code||!LIVE;$('live').hidden=!S.code;$('gc').textContent=S.code;
+ $('who').textContent=[(S.name||'You')+(S.name?' (you)':''),...names].join(', ');
+ $('sum').textContent=!LIVE?'Settings':!S.code?'Play together on several phones':on?`Game ${S.code}: ${names.length+1} phone${names.length?'s':''} connected`:`Game ${S.code}: connecting…`;
+ if(D)$('msg').textContent=!S.code?'Land on a colour, tap it here, and read the question aloud.':!on?'Not connected to the other phones yet. You can still draw questions.':!net.synced?'Joining the game…':'Land on a colour and tap it. The question appears on every phone.';
+}
+
+function wheel(){
+ const R=236,p=a=>[Math.sin(a)*R,-Math.cos(a)*R].map(v=>v.toFixed(1));
+ $('wheel').innerHTML='<circle r="256" fill="#fff6e6"/>'+C.map((c,i)=>{
+  const a=(i-.5)*Math.PI/3,b=(i+.5)*Math.PI/3,m=i*Math.PI/3,x=Math.sin(m)*158,y=-Math.cos(m)*158;
+  return `<g role="button" tabindex="0" data-i="${i}" aria-label="${c.n.replace('&','and')}"><path class="w" d="M0 0L${p(a)}A${R} ${R} 0 0 1 ${p(b)}Z" fill="${c.c}" stroke="#fff6e6" stroke-width="9" stroke-linejoin="round"/><g transform="translate(${x.toFixed(1)} ${y.toFixed(1)})" ><g class="i" stroke="${c.k}" transform="translate(0 ${c.t.length>1?-30:-20}) scale(1.05)">${c.i}</g>${c.t.map((s,j)=>`<text fill="${c.k}" y="${(c.t.length>1?24:34)+j*25}">${s.replace('&','&amp;')}</text>`).join('')}</g></g>`}).join('')
+  +'<circle r="58" fill="#fff6e6"/><text class="hub" fill="#4d0c1e" y="11">Draw</text>';
+}
+function draw(i){
+ if(!D||(net&&!net.synced&&net.cs.some(c=>c.connected)))return;
+ awake();
+ const c=C[i],all=D[c.id].map((_,j)=>j),u=new Set(S.g.used[c.id]||[]);
+ let pool=all.filter(j=>!u.has(j)),again=false;
+ // a finished category starts over; its used list stays full, so later draws are random
+ if(!pool.length){again=true;pool=all.filter(j=>!(cur()&&cur().i===i&&cur().j===j))}
+ const j=pool[Math.floor(Math.random()*pool.length)];
+ u.add(j);S.g.used[c.id]=[...u];
+ S.g.cur={i,j,open:false,again,pid:S.pid,name:S.name};commit();
+}
+let seen='';
+function show(){
+ count();const q=cur();
+ if(!q||!D||!D[C[q.i].id][q.j]){if(!$('card').hidden){$('card').hidden=true;$('home').hidden=false;scrollTo(0,0)}seen='';return}
+ const c=C[q.i],r=D[c.id][q.j],s=$('card').style,mine=q.pid===S.pid||!S.code;
+ s.setProperty('--c',c.c);s.setProperty('--k',c.k);
+ $('icon').innerHTML=c.i;$('name').textContent=c.n;
+ $('q').textContent=r[0];$('ans').textContent=q.open?r[1]:'';
+ $('ans').hidden=$('back').hidden=$('again').hidden=!q.open;
+ $('show').hidden=q.open||!mine;$('swap').hidden=q.open;$('swap').textContent=mine?'Swap question':'Take over';
+ $('wait').hidden=q.open||mine;$('wait').textContent=(q.name||'Another player')+' has the answer button. It will show here too.';
+ $('note').hidden=!q.again;
+ $('again').textContent='Another '+c.n+' question';
+ $('home').hidden=true;$('card').hidden=false;
+ const k=q.i+':'+q.j+':'+S.g.ep;if(k!==seen){seen=k;scrollTo(0,0);$('q').focus({preventScroll:true})}
+ if(q.open)$('ans').scrollIntoView({block:'nearest'});
+}
+function seg(id,opts,val,fn){
+ $(id).innerHTML=opts.map(o=>`<button data-v="${o}" aria-pressed="${o==val}">${String(o)[0].toUpperCase()+String(o).slice(1)}</button>`).join('');
+ $(id).onclick=e=>{const b=e.target.closest('button');if(b){fn(b.dataset.v);save();setup();$(id).querySelector(`[data-v="${b.dataset.v}"]`)?.focus()}};
+}
+let sure=false;
+function count(){
+ const n=size(S.g);
+ $('count').textContent=n?`${n.toLocaleString()} question${n>1?'s':''} asked so far. They stay out until you put them back.`:'No questions asked yet.';
+ $('reset').hidden=!n;sure=false;$('reset').textContent='Put all used questions back';
+}
+function setup(){
+ seg('art',['brown','purple'],S.art,v=>{S.art=v;artColour();wheel()});
+ $('me1').value=$('me2').value=S.name;count();status();$('qr').textContent='';
+ if(S.code){const q=qrcode(0,'M');q.addData(location.href.split('#')[0]+'#'+S.code);q.make();$('qr').innerHTML=q.createSvgTag({cellSize:4,margin:8,scalable:true})}
+}
+$('wheel').onclick=e=>{const g=e.target.closest('g[role]');if(g)draw(+g.dataset.i)};
+$('wheel').onkeydown=e=>{const g=e.target.closest('g[role]');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();draw(+g.dataset.i)}};
+$('show').onclick=()=>{cur().open=true;commit()};
+$('swap').onclick=()=>{const q=cur();if(q.pid===S.pid||!S.code)draw(q.i);else{q.pid=S.pid;q.name=S.name;commit()}};
+$('again').onclick=()=>draw(cur().i);
+$('back').onclick=()=>{S.g.cur=null;commit()};
+$('reset').onclick=()=>{if(!sure){sure=true;$('reset').textContent=S.code?'Tap again to put them back for everyone':'Tap again to put them all back';return}S.g.ep++;S.g.used={};commit()};
+$('start').onclick=()=>join(Array.from(crypto.getRandomValues(new Uint8Array(6)),b=>ABC[b%20]).join(''),true);
+const asCode=s=>{s=s.toUpperCase().replace(/[^A-Z]/g,'');return s.length===6&&[...s].every(c=>ABC.includes(c))?s:''};
+$('jf').onsubmit=e=>{e.preventDefault();const c=asCode($('code').value);$('jerr').hidden=!!c;if(c)join(c);else $('jerr').textContent='Codes are 6 letters with no vowels. Check it on the first phone.'};
+$('me1').onchange=$('me2').onchange=e=>{S.name=nm(e.target.value);save();hi();status()};
+$('leave').onclick=()=>{hi({bye:1}).finally(()=>setTimeout(()=>{disconnect();S.code='';S.g.cur=null;save();try{history.replaceState(null,'','#')}catch{}setup()},150))};
+const fromLink=()=>{const c=LIVE&&asCode(location.hash.slice(1));if(c&&c!==S.code){join(c);if(!S.name)$('setup').open=true;return true}};
+addEventListener('hashchange',fromLink);
+async function load(){
+ try{
+  const r=await fetch('questions.json');if(!r.ok)throw 0;
+  const d={};for(const [c,q,a] of await r.json())(d[c]??=[]).push([q,a]);
+  D=d;status();show();
+ }catch{$('msg').innerHTML='The questions did not load. Check your connection. <button id="retry">Try again</button>';$('retry').onclick=()=>{$('msg').textContent='Loading the questions…';load()}}
+}
+artColour();wheel();setup();load();if(!fromLink()&&S.code)connect();
+}
+</script></body></html>
