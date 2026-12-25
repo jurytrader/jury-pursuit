@@ -10,3 +10,6 @@ Group games track whose turn it is, each player's share of right answers, answer
 Group games can be played without the physical board: roll, choose where to move on the on-screen board, collect six pies, then win from the middle. `tools/test-dice.js` plays whole games against a separate copy of the rules.
 
 Before every release run `python3 tools/stamp.py`: it marks the new version so installed apps offer the update.
+
+The board's embossing is a picture, `board.webp`. If the board drawing changes, redo it with `node tools/relief.js && python3 tools/relief.py`.
+The spoken prompts in `voice/` were made with the open Kokoro voice model.

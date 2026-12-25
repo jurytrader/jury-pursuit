@@ -21,7 +21,7 @@ const site=http.createServer((q,r)=>{const f=q.url.split(/[?#]/)[0].replace(/^\/
  // a full game is long, so both start with four pies already won
  await a.evaluate(N=>{const S=JSON.parse(localStorage['jury-pursuit-4']);N.forEach((n,i)=>[0,1,2,3].forEach(c=>S.g.res['00000000000'.slice(0,10)+i+c]=[n,(c+i)%6,1,900,0,1,1,0]));localStorage['jury-pursuit-4']=JSON.stringify(S)},names);await a.reload();await k.waitForFunction(()=>/4 of 6/.test(document.querySelectorAll('#ups button')[1]?.getAttribute('aria-label')),null,{timeout:8000});await W(1500);
  let moves=0,ra=0,turns=0,won=false,shots=0;const pie={[names[0]]:new Set([0,1,2,3]),[names[1]]:new Set([1,2,3,4])},rolls=[];const t0=Date.now();
- while(!won&&turns<260&&Date.now()-t0<75000){turns++;
+ while(!won&&turns<260&&Date.now()-t0<110000){turns++;
   let s=await g(a);const who=s.up||names[0],p=by(who),o=other(p),from=s.pos[who]||0;
   await p.waitForSelector('#act:not([hidden])');await p.click('#act');await p.waitForFunction(()=>document.querySelectorAll('#tg g').length>0,null,{timeout:4000});
   s=await g(p);rolls.push(s.roll.n);const D=await p.$$eval('#tg>g',l=>l.map(e=>+e.dataset.v));assert.equal(srt(D),srt(dest(from,s.roll.n)));
