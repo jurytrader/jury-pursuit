@@ -38,9 +38,9 @@ const site=http.createServer((q,r)=>{const f=q.url.split(/[?#]/)[0].replace(/^\/
  // difficulty switch reaches every phone and changes the deck
  const Q=JSON.parse(fs.readFileSync(__dirname+'/../questions.json')),easy=new Set(Q.filter(x=>x[3]).map(x=>x[1]));
  const w0=(await a.isVisible('#skip'))?a:(await k.isVisible('#skip'))?k:l;await turn(w0);await w0.click('#right');for(const p of[a,k,l])await p.waitForSelector('#home:not([hidden])');
- await k.click('#lv [data-v=easier]');for(const p of[a,l])await p.waitForSelector('#lv [data-v=easier][aria-pressed=true]');await shot(a,'8easy');
+ await k.click('#lv [data-v=easier]');for(const p of[a,l]){await p.click('#vote [data-y="1"]')}for(const p of[a,l])await p.waitForSelector('#lv [data-v=easier][aria-pressed=true]');await shot(a,'8easy');
  for(const p of[a,l,k]){await p.evaluate(()=>scrollTo(0,0));await p.click('#wheel g[data-i="4"]');assert(easy.has(await txt(p,'#q')));await turn(p);await p.click('#right');await p.waitForTimeout(300)}
- await l.click('#lv [data-v=regular]');await a.waitForSelector('#lv [data-v=regular][aria-pressed=true]');await a.waitForTimeout(300);await a.click('#wheel g[data-i="4"]');assert(!easy.has(await txt(a,'#q')));
+ await l.click('#lv [data-v=regular]');for(const p of[a,k])await p.click('#vote [data-y="1"]');await a.waitForSelector('#lv [data-v=regular][aria-pressed=true]');await a.waitForTimeout(300);await a.click('#wheel g[data-i="4"]');assert(!easy.has(await txt(a,'#q')));
  // reset for all
  await a.evaluate(()=>{});const w=(await a.isVisible('#skip'))?a:(await k.isVisible('#skip'))?k:l;await turn(w);await w.click('#right');await a.waitForSelector('#home:not([hidden])');
  await a.evaluate(()=>{document.getElementById('setup').open=true});await a.click('#reset');await a.evaluate(()=>{document.getElementById('setup').open=true});await a.click('#reset');await l.waitForTimeout(800);for(const p of[a,k,l])assert.match(await txt(p,'#count'),/^No/);

@@ -42,7 +42,7 @@ const site=http.createServer((q,r)=>{const f=q.url.split(/[?#]/)[0].replace(/^\/
  // stats stay live while open; a new question replaces them; reload keeps everything
  await play(a,0,true);await W(400);assert.match(await txt(k,'#stats[hidden] #stS').catch(()=>''),/.*/);await k.reload();await k.waitForFunction(()=>!/Loading/.test(document.getElementById('msg').textContent));await W(1500);await k.click('#statsBtn');assert.match(await txt(k,'#stS'),/^12 questions/);await k.click('#stX');
  // removing a player keeps their answers but skips their turn
- await a.click('#gameBtn');await a.click('#who li:nth-child(4) button');await W(400);await a.click('#done');assert.equal(await m.locator('#ups button').count(),3);
+ await a.click('#gameBtn');await a.click('#who li:nth-child(4) [data-k]');await W(400);await a.click('#done');assert.equal(await m.locator('#ups button').count(),3);
  // end: ask, keep playing, ask again, then everyone gets the stats
  await m.evaluate(()=>{const s=document.getElementById('stats');if(!s.hidden)document.getElementById('stX').click()});
  await m.click('#end');await m.waitForTimeout(200);await m.screenshot({path:'/tmp/s5ask.png'});await m.keyboard.press('Escape');await W(1200);assert(await vis(a,'#gameBtn'));

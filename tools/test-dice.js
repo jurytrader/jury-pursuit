@@ -44,7 +44,7 @@ const site=http.createServer((q,r)=>{const f=q.url.split(/[?#]/)[0].replace(/^\/
    await o.waitForSelector('#undoHome:not([hidden])');await o.click('#undoHome');await o.waitForSelector('#card:not([hidden])');await W(80);await o.click('#right')}
   if(fin){won=true;for(const q of[a,k]){await q.waitForSelector('#stats:not([hidden])');assert.match(await txt(q,'#stT'),/wins the game/)}await a.screenshot({path:'/tmp/d5won.png',fullPage:true});break}
   await p.waitForSelector('#home:not([hidden])');await o.waitForFunction(u=>JSON.parse(localStorage['jury-pursuit-4']).g.up===u,ok?who:names[names.indexOf(who)?0:1],{timeout:4000});await p.waitForFunction(u=>JSON.parse(localStorage['jury-pursuit-4']).g.up===u,ok?who:names[names.indexOf(who)?0:1],{timeout:4000});
-  if(turns%10===0||shots===12){for(const q of[a,k]){const l=await q.$$eval('#ups button',l=>l.map(e=>e.getAttribute('aria-label')));names.forEach((n,i)=>assert(l[i].endsWith(`${pie[n].size} of 6 pies`),l[i]+' expected '+pie[n].size))}await k.screenshot({path:'/tmp/d6mid.png'})}
+  if(turns%10===0||shots===12){for(const q of[a,k]){const l=await q.$$eval('#ups button',(l,N)=>N.map(n=>l.find(e=>e.dataset.k===n).getAttribute('aria-label')),names);names.forEach((n,i)=>assert(l[i].endsWith(`${pie[n].size} of 6 pies`),l[i]+' expected '+pie[n].size))}await k.screenshot({path:'/tmp/d6mid.png'})}
  }
  console.log({turns,moves,ra,won,secs:(Date.now()-t0)/1000|0,pies:Object.values(pie).map(s=>s.size)});assert(won,'nobody won in time');
  // undo a win, win again, then play again with the same people
