@@ -21,15 +21,23 @@ const all=[];
   await ev('touchStart',pts(30));for(let i=1;i<=8;i++)await ev('touchMove',pts(30+i*6));await ev('touchEnd',[]);assert(Math.abs(await z()-2.6)<.1,'zoom '+await z());assert.equal(await tilt(),mid);await shot(a,'2zoom');
   const p0=await px();await ev('touchStart',[{x:200,y,id:0}]);for(let i=1;i<=5;i++)await ev('touchMove',[{x:200+i*12,y,id:0}]);await ev('touchEnd',[]);assert(Math.abs(await px()-p0-60)<2);
   await a.click('#zm');for(let i=0;i<5;i++){assert(await a.evaluate(()=>{const e=document.getElementById('act'),r=e.getBoundingClientRect();return [.1,.5,.9].every(f=>{const y=r.y+r.height/2;return y>innerHeight||e.contains(document.elementFromPoint(r.x+r.width*f,y))})}),'board over the button while zooming');await W(50)}await W(250);assert.equal(await z(),1);await a.click('#zm');await W(400);assert.equal(await z(),2.2);await shot(a,'2piece');const q=await a.evaluate(()=>{const p=document.getElementById('tk').lastChild.getBoundingClientRect(),r=document.getElementById('ring').getBoundingClientRect();return Math.hypot(p.x+p.width/2-r.x-r.width/2,p.y+p.height/2-r.y-r.height/2)});assert(q<40,'piece off centre '+q)}
+ await a.click('#zm');await W(500);
+ // holding a space names it, on every kind of space, and never moves a piece
+ for(const [v,re] of[[31,/^Geography.*Pie space/],[33,/Roll again/],[3,/./],[0,/The middle/]]){await a.evaluate(()=>{scrollTo(0,0)});await W(250);const s=await a.locator(`#bg [data-s="${v}"]`).boundingBox(),pt=[{x:s.x+s.width/2,y:s.y+s.height/2,id:0}];if(v===0)pt[0].x+=0;await c.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:pt});await W(600);assert(await vis(a,'#tip'),'tip '+v);assert.match(await txt(a,'#tip'),re);await shot(a,'2tip'+v);await c.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await W(120)}
+ {const d=await a.evaluate(()=>{const v=33,b=document.querySelector(`#bg [data-s="4"]`).getBoundingClientRect();return [b.x+b.width/2,b.y+b.height/2]});await a.touchscreen.tap(...d);await W(600);assert(!await vis(a,'#tip'),'a quick tap shows nothing')}
+ // every throw stays on the table, ends flat in the middle and lasts long enough to enjoy
+ {const F=await k.evaluate(()=>self.ev(`(()=>{let m=0,e=0,s=[];for(let i=0;i<300;i++){const f=flight(rid());m=Math.max(m,...f.path.slice(9).map(p=>Math.max(Math.abs(p.x),Math.abs(p.y))));const l=f.path.at(-1);e=Math.max(e,Math.abs(l.x)+Math.abs(l.y)+l.z+l.r);s.push(f.ms);if(f.path.some((p,j)=>j&&p.t<f.path[j-1].t))e=99}return[m,e,Math.min(...s),f0=flight(rid()).hits.length]})()`.replace('f0=','')));assert(F[0]<=44&&F[1]<.001&&F[2]>2200&&F[3]>=8,F.join())}
  // sand timer on for everyone
  await a.click('#gameBtn');await a.click('#tm button:nth-child(2)');await W(300);assert.equal((await G(k)).tm,30);await a.click('#done');
  let asks=0,wrongs=0;
  for(let n=0;n<14&&wrongs<3;n++){
   const p=await vis(a,'#act')?a:k,o=p===a?k:a;await p.click('#act');
-  if(n===0){for(const t of[150,350,500,600,900]){await W(t);await shot(p,'3dice'+t)}}
+  if(n===0){for(const t of[250,350,400,450,500]){await W(t);await shot(p,'3dice'+t)}}
   await p.waitForFunction(()=>document.querySelectorAll('#tg g').length>0,null,{timeout:5000});if(n===0)await shot(p,'4choose');
   // tap every kind of place, tilted: aim at the middle of a glowing space as drawn
-  const l=p.locator('#tg g'),i=n%await l.count(),box=await l.nth(i).boundingBox(),v=+await l.nth(i).getAttribute('data-v');await W(700);await p.mouse.click(box.x+box.width/2,box.y+box.height/2);await W(1500);
+  const l=p.locator('#tg g'),i=n%await l.count(),box=await l.nth(i).boundingBox(),v=+await l.nth(i).getAttribute('data-v');await W(700);await p.mouse.click(box.x+box.width/2,box.y+box.height/2);
+  if(n===0){// the piece visits the spaces in between, in the air part of the time, on the other phone too
+   const seen=await o.evaluate(()=>new Promise(done=>{const S=new Set;let up=0,t0=performance.now();const f=()=>{for(const e of document.querySelectorAll('#tk>g')){S.add(e.dataset.k+e.style.transform);if(e.firstChild.getAnimations().length&&new DOMMatrix(getComputedStyle(e.firstChild).transform).f<-12)up++}if(performance.now()-t0<2100)requestAnimationFrame(f);else done([S.size,up])};f()}));const r0=(await G(p)).pth.length-1;assert(seen[0]>=Math.min(3,r0+1)&&seen[1]>3,'hops '+seen)}else await W(2100);
   let g=await G(p);assert.equal(Object.values(g.pos).includes(v)||v===0,true,'went where tapped '+v);if(g.land<0)continue;
   if(g.land===6)await o.click('#cats button');else await o.click('#act');await o.waitForSelector('#card:not([hidden])');await W(500);
   if(!asks++){assert(await vis(o,'#tmr')&&!await vis(p,'#tmr'));await shot(o,'5q');await o.click('#tmr');await W(1400);assert(await vis(p,'#tmr'));const f=x=>txt(x,'#tmr span');assert(/2[789] s/.test(await f(p)),await f(p));await shot(p,'5timer')}
@@ -42,6 +50,12 @@ const all=[];
   for(const x of[a,k]){await x.click('#rgo');assert(!await vis(x,'#res'))}await W(300);
  }
 
+ // landing on a needed pie is shouted on every phone; one already owned is not
+ {await W(400);const N=await a.$$eval('#ups button',l=>l.map(e=>e.dataset.k)),id=await a.evaluate(()=>self.ev('S.pid')),spoke=p=>p.evaluate(()=>{self.said=[];speechSynthesis.speak=u=>self.said.push(u.text)});for(const p of[a,k])await spoke(p);const go=(own)=>a.evaluate(own=>self.ev(`(own=>{const c=2,v=45;if(own)S.g.res['0000000000ff']=[S.pid,c,1,900,0,1,1,S.g.rd];S.g.cur=null;S.g.roll=null;S.g.up=S.pid;S.g.pos[S.pid]=42;S.g.pth=[];S.g.land=-1;commit();setTimeout(()=>{S.g.pos[S.pid]=v;S.g.pth=[42,43,44,45];S.g.land=c;commit()},500)})(${own})`),own);
+  await go(0);for(const p of[a,k]){await p.waitForSelector('#big:not([hidden])',{timeout:4000});assert.match(await txt(p,'#big'),/Pie question!.*for the History pie/)}await W(900);await shot(a,'8pie');await shot(k,'8piek');for(const p of[a,k])assert.deepEqual(await p.evaluate(()=>self.said.filter(x=>x.trim())),['Pie question!']);await W(2600);for(const p of[a,k])assert(!await vis(p,'#big'));
+  await go(1);await W(2200);for(const p of[a,k])assert(!await vis(p,'#big'),'already has that pie');await a.evaluate(()=>self.ev("S.g.land=-1;S.g.res['0000000000ff'][4]=1;commit()"));await W(300)}
+ // the hop routines: no trick twice running, a finale at the end, upright again after each
+ {const R=await a.evaluate(()=>self.ev(`(()=>{let bad=0;const kinds=new Set;for(let i=0;i<400;i++){const T=[i%73,1,2,3,4,5,i%50],r=routine(T);r.slice(0,-1).forEach((k,j)=>{kinds.add(TRICKS.indexOf(k));if(j&&k===r[j-1])bad++});if(!FINALE.includes(r.at(-1)))bad++;for(const k of r){const m=new DOMMatrix(trick(k).at(-1).transform);if(Math.abs(m.a-1)+Math.abs(m.d-1)+Math.abs(m.b)+Math.abs(m.f)>.01)bad++}}return[bad,kinds.size]})()`));assert.deepEqual(R,[0,8])}
  // every heckle prop shows up on screen, and the longest question and answer still fit on a small phone
  for(const [w,n] of[[0,'tomato'],[1,'cap'],[2,'teeth']]){await k.evaluate(w=>self.ev(`(w=>{const big=C.flatMap(c=>[...D[c.id].values()]).filter(x=>!GRIM.test(x.slice(0,2).join(' '))).sort((a,b)=>(b[0]+b[1]).length-(a[0]+a[1]).length)[0],i=C.findIndex(c=>[...D[c.id].values()].includes(big)),j=[...D[C[i].id]].find(e=>e[1]===big)[0];S.g.fx={id:rid(),i,j,ok:false,who:'',k:w*45+JABS.reduce((m,x,i)=>x.length>JABS[m].length?i:m,0)};verdict()})(${w})`),w);await W(1950);
   const R=await k.evaluate(()=>{const q=e=>e.getBoundingClientRect(),c=q(document.getElementById('rc')),b=q(document.getElementById('rgo')),p=[...document.querySelectorAll('#prop svg')].map(q);return{c:c.top,b:b.bottom,p:p.map(r=>r.right>10&&r.left<350&&r.bottom>10&&r.top<630)}});await shot(k,'9'+n);assert(R.p.length&&R.p.every(Boolean),n+JSON.stringify(R));assert(R.c>=0&&R.b<=640,JSON.stringify(R));await k.click('#rgo')}

@@ -24,7 +24,7 @@ const site=http.createServer((q,r)=>{const f=q.url.split(/[?#]/)[0].replace(/^\/
  while(!won&&turns<260&&Date.now()-t0<75000){turns++;
   let s=await g(a);const who=s.up||names[0],p=by(who),o=other(p),from=s.pos[who]||0;
   await p.waitForSelector('#act:not([hidden])');await p.click('#act');await p.waitForFunction(()=>document.querySelectorAll('#tg g').length>0,null,{timeout:4000});
-  s=await g(p);rolls.push(s.roll.n);const D=await p.$$eval('#tg g',l=>l.map(e=>+e.dataset.v));assert.equal(srt(D),srt(dest(from,s.roll.n)));
+  s=await g(p);rolls.push(s.roll.n);const D=await p.$$eval('#tg>g',l=>l.map(e=>+e.dataset.v));assert.equal(srt(D),srt(dest(from,s.roll.n)));
   if(turns===1){await a.screenshot({path:'/tmp/d2choose.png'});await k.waitForFunction(()=>/choosing/.test(document.getElementById('msg').textContent));await k.click('#board',{position:{x:180,y:120}});await W(100);assert((await g(k)).roll,'others cannot move your piece')}
   // play well: head for a missing pie, or the middle once full
   const need=v=>pie[who].size===6?v===0:v>30&&(v-31)%7===0&&!pie[who].has((v-31)/7);
