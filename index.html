@@ -917,7 +917,7 @@ async function load(){
  }catch{$('msg').innerHTML='The questions did not load. Check your connection. <button id="retry">Try again</button>';$('retry').onclick=()=>{$('msg').textContent='Loading the questions…';load()}}
 }
 /* ---- as an app: install, open offline, and offer new versions (an installed app has no refresh button) ---- */
-const VERSION='d63bc90bc4',APP=matchMedia('(display-mode:standalone)').matches||navigator.standalone===true;
+const VERSION='5d27dfa6e3',APP=matchMedia('(display-mode:standalone)').matches||navigator.standalone===true;
 let offer=null;
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();offer=e;status()});
 addEventListener('appinstalled',()=>{offer=null;installed=true;status()});
@@ -932,7 +932,7 @@ $('iX').onclick=()=>$('ins').close();
 let looked=0;
 async function lookForNew(){
  if(!LIVE||document.hidden||Date.now()-looked<60000)return;looked=Date.now();
- try{const x=await(await fetch('./?v='+looked,{cache:'no-store'})).text(),v=x.match(/const VERSION='d63bc90bc4'/);if(v&&v[1]!==VERSION)$('upd').hidden=false}catch{}
+ try{const x=await(await fetch('./?v='+looked,{cache:'no-store'})).text(),v=x.match(/const VERSION='5d27dfa6e3'/);if(v&&v[1]!==VERSION)$('upd').hidden=false}catch{}
 }
 $('upd').onclick=()=>{save();location.reload()};
 addEventListener('visibilitychange',lookForNew);setInterval(lookForNew,300000);
