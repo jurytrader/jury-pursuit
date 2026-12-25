@@ -8,3 +8,5 @@ Open the page on a phone, tap the category you landed on. "Start a group game" a
 Group games track whose turn it is, each player's share of right answers, answering time and streaks. `tools/test-stats.js` covers this.
 
 Group games can be played without the physical board: roll, choose where to move on the on-screen board, collect six pies, then win from the middle. `tools/test-dice.js` plays whole games against a separate copy of the rules.
+
+Before every release run `python3 tools/stamp.py`: it marks the new version so installed apps offer the update.

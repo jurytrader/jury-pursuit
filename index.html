@@ -3,6 +3,7 @@
 <title>Jury Pursuit</title>
 <meta name="claude:search" content="Jury Pursuit is a phone companion for playing a classic wedge trivia board game with new questions. Tap one of six coloured wedges on a wheel (geography, entertainment, history, art and literature, science and nature, sports and leisure), read the question aloud, then reveal the answer by flipping the card with a thumb, and mark it right or wrong, with skip and undo. It holds more than 3,000 questions at two levels, never repeats one until they run out, and several phones can join one live game with a code or QR code so everyone sees the same question and answer. Also: trivia question generator, quiz cards, party game.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/apple-180.png"><meta name="theme-color" content="#2a1208"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Jury Pursuit">
 <link rel="preload" href="besley.woff2" as="font" type="font/woff2" crossorigin>
 <style>
 @font-face{font-family:Besley;src:url(besley.woff2) format('woff2');font-weight:500 800;font-display:swap}@font-face{font-family:Shrikhand;src:url(shrikhand.woff2) format('woff2');font-display:swap}
@@ -171,6 +172,10 @@ details{background:#2a130acc}input{border-radius:7px;box-shadow:inset 0 2px 5px 
 /* saved games */
 #saved{text-align:left;margin-top:16px}#saved h2{font-size:19px;margin:0 0 6px;text-align:center}#saved li{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center;padding:10px;margin-bottom:8px;border-radius:10px;background:var(--ivory) url(linen.png);color:var(--ink);line-height:1.25}#saved ul{list-style:none;margin:0;padding:0}#saved b{overflow-wrap:anywhere}#saved small{display:block;font-size:14px;color:#6b4630}#saved button{padding:8px 13px;font-size:16px;min-height:44px;background:#6b1a2b url(linen.png);color:var(--ivory)}#saved .rm{background:none;box-shadow:none;color:#6b1a2b;text-decoration:underline;padding:8px 4px}
 #pd form{margin:0}#pd input{margin:0}#pd h2{overflow-wrap:anywhere}#who li span{flex:1}
+#instBtn,#iX{background:#6b1a2b url(linen.png);color:var(--ivory);border:1px solid #2d0811}#instBtn{width:100%;margin-top:10px;display:flex;align-items:center;justify-content:center;gap:10px}#instBtn img{width:30px;height:30px;border-radius:7px}
+#ins ol{margin:0 0 4px;padding-left:1.3em}#ins li{margin-bottom:10px}#iN{font-size:15px}
+#card:not([hidden])~#upd{display:none}#inst2{width:100%;margin-bottom:12px;background:#6b1a2b url(linen.png);color:var(--ivory);border:1px solid #2d0811}
+#upd{position:fixed;z-index:10;left:12px;right:12px;bottom:max(12px,env(safe-area-inset-bottom));max-width:440px;margin:0 auto;display:block;width:calc(100% - 24px);background:#efc14a url(linen.png);color:#2b160d}
 </style></head><body>
 <section id="home">
 <div id="vote" role="status" hidden></div>
@@ -178,6 +183,7 @@ details{background:#2a130acc}input{border-radius:7px;box-shadow:inset 0 2px 5px 
 <div id="party">
 <div id="pick"><button id="start">Start a group game</button><button id="joinBtn" aria-expanded="false">Join a game</button></div>
 <section id="saved" aria-label="Saved games" hidden></section>
+<button id="instBtn" hidden><img src="icons/icon-192.png" alt="">Install the app</button>
 <button id="lastBtn" hidden>Last game’s stats</button>
 <form id="jf" hidden><label for="me1">Your name</label><input id="me1" maxlength="16" autocomplete="given-name" placeholder="Name the others will see">
 <label for="code">Game code from the first phone</label><input id="code" maxlength="8" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="6 letters">
@@ -207,6 +213,7 @@ details{background:#2a130acc}input{border-radius:7px;box-shadow:inset 0 2px 5px 
 <fieldset><legend>Sound on this phone</legend><div class="seg" id="snd"></div></fieldset>
 <fieldset><label for="tilt">Board angle</label><input type="range" id="tilt" min="0" max="58"><p class="fine" style="color:inherit">On the board, drag two fingers up or down to tilt it, or spread them to zoom in.</p></fieldset>
 <fieldset><legend>Art &amp; Literature wedge on your board</legend><div class="seg" id="art"></div></fieldset>
+<button id="inst2" hidden>Install the app</button>
 <p id="count"></p>
 <button id="reset">Put all used questions back</button>
 </div></details>
@@ -222,6 +229,8 @@ details{background:#2a130acc}input{border-radius:7px;box-shadow:inset 0 2px 5px 
 </section>
 <section id="stats" hidden><div id="stW"></div><h2 id="stT" tabindex="-1"></h2><p id="stS"></p><div id="stB"></div><button id="again" hidden>Play again, same players</button><button id="stX">Back to the game</button></section>
 <section id="res" role="dialog" aria-modal="true" aria-labelledby="ra" hidden><div id="rc"><p id="rq"></p><p id="ra" tabindex="-1"></p><div id="stamp"></div></div><p id="jab"></p><div id="rb"><button id="rundo">Undo</button><button id="rgo">Carry on</button></div><div id="prop" aria-hidden="true"></div></section>
+<button id="upd" hidden>New version ready. Tap to update</button>
+<dialog id="ins" aria-labelledby="iT"><h2 id="iT">Install the app</h2><ol id="iL"></ol><p id="iN"></p><button id="iX">Close</button></dialog>
 <dialog id="pd" aria-labelledby="pT"><h2 id="pT"></h2><form id="pf"><label for="pN">Name</label><input id="pN" maxlength="16" autocomplete="off"><button class="go">Save name</button></form><button id="pTurn"></button><button id="pX">Close</button></dialog>
 <dialog id="dlg" aria-labelledby="dT"><h2 id="dT">End this game?</h2><p id="dP"></p><button id="dNo">Keep playing</button><button id="dYes">End the game</button></dialog>
 <script src="relays.js"></script><script src="mqtt.js"></script><script src="qrcode.js"></script>
@@ -581,7 +590,7 @@ function join(code,keep){
 }
 function status(){
  const on=net&&net.cs.some(c=>c.connected),names=[...peers.values()].map(p=>p.name||'Someone');
- $('party').hidden=!LIVE;$('pick').hidden=!!S.code;$('gameBtn').hidden=$('gameRow').hidden=!S.code;$('lastBtn').hidden=!!S.code||!S.last;$('gc').textContent=S.code;savedList();ballot();
+ $('party').hidden=!LIVE;$('pick').hidden=!!S.code;$('gameBtn').hidden=$('gameRow').hidden=!S.code;$('lastBtn').hidden=!!S.code||!S.last;$('instBtn').hidden=!!S.code||APP||installed;$('inst2').hidden=!LIVE||APP||installed;$('gc').textContent=S.code;savedList();ballot();
  if(S.code)$('jf').hidden=true;else $('live').hidden=true;
  const P=S.code?playing():[],U=upNow(),me=U===S.pid,esc=s=>s.replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
  const put=(i,x)=>{if($(i).dataset.x!==x){$(i).dataset.x=x;$(i).innerHTML=x}};
@@ -831,10 +840,31 @@ try{navigator.storage?.persist?.().catch(()=>{})}catch{}
 async function load(){
  try{
   const r=await fetch('questions.json',{cache:'no-cache'});if(!r.ok)throw 0;
-  const d={};for(const [c,q,a,e] of await r.json())(d[c]??=new Map).set(qid(q),[q,a,e]);
+  const d={};for(const [c,q,a,e,id] of await r.json())(d[c]??=new Map).set(id||qid(q),[q,a,e]);
   D=d;status();show();
  }catch{$('msg').innerHTML='The questions did not load. Check your connection. <button id="retry">Try again</button>';$('retry').onclick=()=>{$('msg').textContent='Loading the questions…';load()}}
 }
+/* ---- as an app: install, open offline, and offer new versions (an installed app has no refresh button) ---- */
+const VERSION='575a5b234b',APP=matchMedia('(display-mode:standalone)').matches||navigator.standalone===true;
+let offer=null;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();offer=e;status()});
+addEventListener('appinstalled',()=>{offer=null;installed=true;status()});
+let installed=false;
+$('inst2').onclick=$('instBtn').onclick=async()=>{
+ if(offer){const o=offer;offer=null;o.prompt();await o.userChoice.catch(()=>{});return}
+ const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),phone=ios||/Android/.test(navigator.userAgent);
+ $('iL').innerHTML=(ios?['Tap the Share button in your browser.','Choose <b>Add to Home Screen</b>, then tap <b>Add</b>.','Open Jury Pursuit from the new icon.']:phone?['Tap the menu in Chrome, the three dots.','Choose <b>Add to Home screen</b>, then <b>Install</b>.','Open Jury Pursuit from the new icon.']:['Open the menu in Chrome, the three dots.','Choose <b>Cast, save and share</b>, then <b>Install page as app</b>.']).map(x=>`<li>${x}</li>`).join('');
+ $('iN').textContent=ios?'On an iPhone the app keeps its own saved games, separate from the browser. Install it before you start a game.':'Your saved games come with you.';$('ins').showModal();
+};
+$('iX').onclick=()=>$('ins').close();
+let looked=0;
+async function lookForNew(){
+ if(!LIVE||document.hidden||Date.now()-looked<60000)return;looked=Date.now();
+ try{const x=await(await fetch('./?v='+looked,{cache:'no-store'})).text(),v=x.match(/const VERSION='575a5b234b'/);if(v&&v[1]!==VERSION)$('upd').hidden=false}catch{}
+}
+$('upd').onclick=()=>{save();location.reload()};
+addEventListener('visibilitychange',lookForNew);setInterval(lookForNew,300000);
+if('serviceWorker'in navigator&&LIVE&&(location.protocol==='https:'||self.SWTEST))navigator.serviceWorker.register('sw.js').catch(()=>{});
 artColour();wheel();board();cube();setup();load();if(!fromLink()&&S.code)connect();
 }
 </script></body></html>
