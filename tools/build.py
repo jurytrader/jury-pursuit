@@ -1,11 +1,13 @@
 """Regular deck: q/*.jsonl (500 each). Easier deck: easy/*.jsonl, marked with a trailing 1."""
 import json,os
+from canada import canadian
 out=[]
 for c in 'geography entertainment history arts science sports'.split():
     for d,e in (('q',[]),('easy',[1])):
         f=f'{d}/{c}.jsonl'
         if not os.path.exists(f): continue
         rows=[json.loads(l) for l in open(f,encoding='utf8') if l.strip()]
+        rows=[x for x in rows if not canadian(*x)]
         print(c,d,len(rows));out+=[json.dumps([c,q.strip(),a.strip(),*e],ensure_ascii=False) for q,a in rows]
 open('../questions.json','w',encoding='utf8').write('[\n'+',\n'.join(out)+'\n]\n');print(len(out))
 
