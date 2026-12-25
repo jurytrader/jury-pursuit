@@ -18,8 +18,13 @@ const O=process.env.SHOTS||'/tmp',W=ms=>new Promise(r=>setTimeout(r,ms));
  await scan(m,'Mia',0);await m.screenshot({path:O+'/T2.png'});assert(await m.evaluate(()=>{const r=document.getElementById('td').getBoundingClientRect();return r.left>=0&&r.right<=innerWidth&&r.bottom<=innerHeight}));await m.click('#tX');await W(900);
  for(const p of[a,k,m]){assert.match(await msg(p),/3 players are in, on 2 teams/);assert.match(await p.textContent('#ups'),/most awesome team/);assert.match(await p.textContent('#ups'),/Blue team.*Dad, Mia/);assert.equal(await p.locator('#tk>g').count(),2)}
  await a.screenshot({path:O+'/T3.png'});
+ // opening the board keeps it on the screen on every phone, from wherever they had scrolled to, through to the first turn
+ {const seen=p=>p.evaluate(()=>{const r=document.getElementById('ring').getBoundingClientRect(),c=document.getElementById('act');return{top:Math.round(r.top),bottom:Math.round(r.bottom),act:c.hidden?0:Math.round(c.getBoundingClientRect().bottom),h:innerHeight}});
+  await k.evaluate(()=>scrollTo(0,9999));await m.evaluate(()=>scrollTo(0,0));await a.click('#done');
+  for(const w of[1300,2000,3000,5200]){await W(w);for(const p of[a,k,m]){const r=await seen(p);assert(r.top>=0&&r.bottom<=r.h&&r.act<=r.h,'board in view '+w+' '+JSON.stringify(r))}}
+  assert(await ev(a,'!opening&&opened()'));await a.screenshot({path:O+'/TE.png'});await m.screenshot({path:O+'/TF.png'})}
  // both phones of the team on turn can roll and choose; the other team cannot
- await a.click('#gameBtn');await ev(a,"(()=>{S.g.op={id:rid(),w:TID(0),l:playing(),rd:0};opSeen=S.g.op.id;S.g.up=TID(0);commit()})()");for(const p of[k,m])await ev(p,'closeCurtain()');await W(300);for(const p of[k,m])await ev(p,'closeCurtain();status()');await W(300);
+ await ev(a,"(()=>{S.g.op={id:rid(),w:TID(0),l:playing(),rd:0};opSeen=S.g.op.id;S.g.up=TID(0);commit()})()");for(const p of[k,m])await ev(p,'closeCurtain()');await W(300);for(const p of[k,m])await ev(p,'closeCurtain();status()');await W(300);
  for(const p of[a,m]){assert(await p.isVisible('#act'));assert.match(await msg(p),/You go first|Your turn/)}assert(!await k.isVisible('#act'));
  await m.click('#act');await W(700);assert.equal(await ev(a,'!!S.g.roll'),true);for(const p of[a,k,m])await ev(p,'still=0;status()');
  await ev(a,"(()=>{S.g.pos[my()]=44;S.g.roll={n:1,id:S.g.roll.id};commit()})()");await W(500);for(const p of[a,k,m])await ev(p,'still=0;status()');assert(await ev(m,"!document.getElementById('tg').classList.contains('no')"));await ev(m,'move(45)');await W(4200);
@@ -32,7 +37,7 @@ const O=process.env.SHOTS||'/tmp',W=ms=>new Promise(r=>setTimeout(r,ms));
  // Zoe reads along with Kai: the back of the card is theirs too, and both marking at once is still one answer
  assert.equal(await ev(z,'mayFlip()'),true);assert.notEqual(await z.textContent('#ans'),'');assert(await z.isVisible('#acts'));await W(300);await z.screenshot({path:O+'/T6.png'});
  await Promise.all([ev(z,"mark('right')"),ev(k,"mark('right')")]);await W(1500);for(const p of[a,k,m,z]){assert.equal(await ev(p,'live(S.g).length'),1);assert.equal(await ev(p,'pies(TID(0)).size'),1);assert.equal(await ev(p,'upNow()'),'c01000000000')}
- await a.waitForFunction(()=>!document.getElementById('crown').hidden,null,{timeout:6000});assert.match(await m.textContent('#crown'),/You win the History pie/);assert.match(await k.textContent('#crown'),/Blue team wins/);await W(8000);
+ for(const p of[a,k,m])await p.waitForFunction(()=>/pie!/.test(document.getElementById('crown').textContent),null,{timeout:6000});assert.match(await m.textContent('#crown'),/You win the History pie/);assert.match(await k.textContent('#crown'),/Blue team wins/);await W(8000);
  // undo and mark again: one answer still counts
  await k.click('#undoHome');await W(500);await ev(k,"mark('wrong')");await W(900);for(const p of[a,z]){assert.equal(await ev(p,'live(S.g).length'),1);assert.equal(await ev(p,'upNow()'),'c01000000001')}for(const p of[a,k,m,z])await ev(p,'closeFx()');
  // the turn can be handed over, to a team; then a player changes sides and the pies stay with the colour
@@ -50,6 +55,17 @@ const O=process.env.SHOTS||'/tmp',W=ms=>new Promise(r=>setTimeout(r,ms));
  assert.equal(await ev(z,"(()=>{const g=clean({...fresh(),pl:{aaaaaaaaaaaa:['Al',1,1,0],bbbbbbbbbbbb:['Bo',2,1,0]},pos:{aaaaaaaaaaaa:3,bbbbbbbbbbbb:9}});return playing(g).map(k=>who(k,g)).join()})()"),'Al,Bo');
  // six teams with scores
  await ev(a,"(()=>{[[2,'Aunt Josephine',3],[3,'Theo',1]].forEach(([i,n,c])=>{const k=rid();enlist(k,n);seat(k,i);for(let q=0;q<c;q++)S.g.res[rid()]=[TID(i),q,1,900,0,q+1,1,S.g.rd]});commit()})()");await W(700);for(const p of[a,m]){await ev(p,"still=0;document.getElementById('live').hidden=true;scrollTo(0,0);status()");await p.waitForTimeout(400)}await a.screenshot({path:O+'/TB.png'});await m.screenshot({path:O+'/TC.png'});
+ // the sand timer: runs by itself, only the asking side can pause it, counts down the last ten, and time running out marks nothing
+ {await ev(a,"S.g.tm=30;S.g.roll=null;S.g.land=2;S.g.up=TID(1);S.g.cur=null;commit()");await W(400);await ev(a,'draw(2)');await W(1200);const f=p=>p.textContent('#tmr span'),live0=await ev(a,'live(S.g).length');
+  assert.match(await f(a),/^Pause, 2[89] s$/);assert.match(await f(k),/^2[89] s$/);assert(await k.isDisabled('#tmr'));await m.click('#tmr');await W(500);const at=await f(a);assert.match(at,/^Resume, 2\d s$/);assert.match(await f(k),/^Paused, 2\d s$/);await W(2300);assert.equal(await f(a),at,'a pause holds');
+  await a.click('#tmr');await W(500);for(const p of[a,k,m])assert.match(await f(p),/2\d s$/);assert.equal(await k.textContent('#cd'),'');
+  await a.click('#tmr');await W(300);await ev(a,"S.g.cur.el=19400;commit()");await W(300);await a.click('#tmr');await W(1600);for(const p of[a,k,m])assert.match(await p.textContent('#cd'),/^(9|10)$/);await k.screenshot({path:O+'/TG.png'});await m.screenshot({path:O+'/TH.png'});
+  for(const p of[a,k])await ev(p,"self.said=[];self.spoke=x=>self.said.push(x)");for(const p of[a,k,m])await p.waitForSelector('#tup:not([hidden])',{timeout:12000});await W(900);await k.screenshot({path:O+'/TI.png'});assert.match(await k.textContent('#tup'),/Time.s Up!Give your final answer/);assert.match(await a.textContent('#tup'),/then mark the card/);assert.deepEqual(await ev(k,'self.said'),['time']);
+  assert.equal(await ev(a,'live(S.g).length'),live0,'nothing is marked');assert(await ev(a,'!!cur()'));await a.click('#tup button');assert(await a.isHidden('#tup')&&await k.isVisible('#tup'));await W(5600);assert(await k.isHidden('#tup'));assert.equal(await f(k),'Time’s up!');
+  await ev(a,"mark('right')");await W(700);assert.equal(await ev(k,'live(S.g).length'),live0+1);for(const p of[a,k,m,z])await ev(p,'closeFx()');await ev(a,'undo()');await W(600);assert(await k.isHidden('#tup'),'undo does not shout again');await ev(a,"mark('wrong')");await W(500);for(const p of[a,k,m,z])await ev(p,'closeFx()');await ev(a,'S.g.tm=0;commit()');await W(300)}
+ // the dice speed is set once for every phone, and each step really is quicker
+ {const T=[];for(const v of['normal','fast','instant']){if(v!=='normal'){await a.locator('#ds button',{hasText:new RegExp(v,'i')}).click();await W(500)}assert.equal(await ev(z,'S.g.ds'),['normal','fast','instant'].indexOf(v));await ev(a,"S.g.land=-1;S.g.cur=null;S.g.roll=null;commit()");await W(300);await ev(z,'still=0');const wait=z.evaluate(()=>new Promise(y=>{let on=0;const i=setInterval(()=>{const d=!document.getElementById('die').hidden,t=performance.now();if(d&&!on)on=t;if(on&&!d){clearInterval(i);y(t-on)}},10)}));await ev(a,"S.g.roll={n:5,id:rid()};commit()");T.push(await wait);await W(250);assert.match(await msg(z),/rolled a 5/)}
+ console.log('dice, ms:',T.map(Math.round).join());assert(T[0]>2000&&T[1]>500&&T[1]<T[0]*.6&&T[2]>250&&T[2]<700);await a.screenshot({path:O+'/TD.png',fullPage:true})}
  for(const p of[a,k,m,z])assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'no sideways scroll');
  assert.deepEqual(errs,[]);console.log('TEAMS PASS');process.exit()
 })().catch(e=>{console.log('FAIL',e);process.exit(1)});

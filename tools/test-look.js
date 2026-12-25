@@ -40,7 +40,7 @@ const all=[];
    const seen=await o.evaluate(()=>new Promise(done=>{const S=new Set;let up=0,t0=performance.now();const f=()=>{for(const e of document.querySelectorAll('#tk>g')){S.add(e.dataset.k+e.style.transform);if(e.firstChild.getAnimations().length&&new DOMMatrix(getComputedStyle(e.firstChild).transform).f<-12)up++}if(performance.now()-t0<2100)requestAnimationFrame(f);else done([S.size,up])};f()}));const r0=(await G(p)).pth.length-1;assert(seen[0]>=Math.min(3,r0+1)&&seen[1]>3,'hops '+seen)}else await W(2100);
   let g=await G(p);assert.equal(Object.values(g.pos).includes(v)||v===0,true,'went where tapped '+v);if(g.land<0)continue;
   if(g.land===6)await o.click('#cats button');else await o.click('#act');await o.waitForSelector('#card:not([hidden])');await W(500);
-  if(!asks++){assert(await vis(o,'#tmr')&&!await vis(p,'#tmr'));await shot(o,'5q');await o.click('#tmr');await W(1400);assert(await vis(p,'#tmr'));const f=x=>txt(x,'#tmr span');assert(/2[789] s/.test(await f(p)),await f(p));await shot(p,'5timer')}
+  if(!asks++){assert(await vis(o,'#tmr')&&await vis(p,'#tmr'),'it starts by itself');await shot(o,'5q');const f=x=>txt(x,'#tmr span');assert(/(30|2[6789]) s/.test(await f(p)),await f(p));await shot(p,'5timer')}
   await o.click('#flip',{position:{x:200,y:50}});await o.waitForSelector('#right',{state:'visible'});await W(600);if(asks===1)await shot(o,'6back');
   assert.equal((await txt(p,'#ans')),'','answer hidden until marked');const A=await txt(o,'#ans'),ok=asks===2;if(!ok)wrongs++;await o.click(ok?'#right':'#wrong');
   for(const x of[a,k]){await x.waitForSelector('#res:not([hidden])');assert.equal(await txt(x,'#ra'),A);assert.equal(await txt(x,'#stamp'),ok?'Right!':'Wrong!')}
