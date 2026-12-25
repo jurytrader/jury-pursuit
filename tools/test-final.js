@@ -2,14 +2,14 @@
 const {chromium}=require('playwright'),http=require('http'),fs=require('fs'),ws=require('ws'),aedes=require('aedes')(),assert=require('assert');const {createWebSocketStream}=ws;
 const hs=http.createServer();new ws.Server({server:hs}).on('connection',c=>aedes.handle(createWebSocketStream(c)));hs.listen(9721);
 const T={html:'text/html',js:'text/javascript',json:'application/json',jpg:'image/jpeg',png:'image/png',webp:'image/webp',woff2:'font/woff2',mp3:'audio/mpeg'};
-http.createServer((q,r)=>{const f=q.url.split(/[?#]/)[0].replace(/^\/$/,'/index.html');try{let b=fs.readFileSync(__dirname+'/..'+f);if(f==='/index.html'){const n=String(b).replace("let seen='',","self.ev=s=>eval(s);let seen='',");assert(n.includes('self.ev='));b=n}r.setHeader('content-type',T[f.split('.').pop()]||'text/plain');r.end(b)}catch{r.statusCode=404;r.end()}}).listen(8720);
+http.createServer((q,r)=>{const f=q.url.split(/[?#]/)[0].replace(/^\/$/,'/index.html');try{let b=require('./solo')(f,fs.readFileSync(__dirname+'/..'+f));if(f==='/index.html'){const n=String(b).replace("let seen='',","self.ev=s=>eval(s);let seen='',");assert(n.includes('self.ev='));b=n}r.setHeader('content-type',T[f.split('.').pop()]||'text/plain');r.end(b)}catch{r.statusCode=404;r.end()}}).listen(8720);
 const O=process.env.SHOTS||'/tmp',W=ms=>new Promise(r=>setTimeout(r,ms));
 (async()=>{const b=await chromium.launch(),errs=[];
  const phone=async h=>{const p=await(await b.newContext({viewport:{width:390,height:h},hasTouch:true,deviceScaleFactor:1.5})).newPage();p.on('pageerror',e=>errs.push(e.message));await p.route('**/relays.js',r=>r.fulfill({contentType:'text/javascript',body:"const RELAYS=['ws://localhost:9721'];"}));await p.goto('http://localhost:8720/');await p.waitForFunction(()=>!/Loading/.test(document.getElementById('msg').textContent));return p};
  const a=await phone(844),k=await phone(844),m=await phone(700),P=[a,k,m],ev=(p,s)=>p.evaluate(s=>self.ev(s),s),msg=p=>p.textContent('#msg');
  await a.click('#start');await a.fill('#me2','Dad');await a.press('#me2','Tab');await W(1200);const code=await a.textContent('#gc');for(const [p,n]of[[k,'Kai'],[m,'Mia']]){await p.click('#joinBtn');await p.fill('#me1',n);await p.fill('#code',code);await p.click('#jf button')}await W(2100);await a.click('#gameBtn');
  for(const p of P)await ev(p,"self.said=[];self.spoke=q=>self.said.push(q)");
- const middle=n=>ev(a,`(()=>{const p=S.pid;S.g.op={id:rid(),w:p,l:playing(),rd:S.g.rd};opSeen=S.g.op.id;S.g.up=p;for(let c=0;c<${n};c++)S.g.res['0000000000a'+c]=[p,c,1,900,0,1,1,S.g.rd];pieSeen='';S.g.pos[p]=1;S.g.roll={n:1,id:rid()};S.g.land=-1;S.g.cur=null;S.g.log=[{did:'roll',cur:null,up:p,roll:null,land:-1,pos:1,r:''}];commit()})()`);
+ const middle=n=>ev(a,`(()=>{const p=my();S.g.op={id:rid(),w:p,l:playing(),rd:S.g.rd};opSeen=S.g.op.id;S.g.up=p;for(let c=0;c<${n};c++)S.g.res['0000000000a'+c]=[p,c,1,900,0,1,1,S.g.rd];pieSeen='';S.g.pos[p]=1;S.g.roll={n:1,id:rid()};S.g.land=-1;S.g.cur=null;S.g.log=[{did:'roll',cur:null,up:p,roll:null,land:-1,pos:1,r:''}];commit()})()`);
  for(const p of[k,m])await ev(p,"opSeen='x'");
  // with only five pies the middle is just a wild space: no vote, no win
  await middle(5);await W(400);await ev(a,'still=0;move(0)');await W(900);assert.equal(await ev(k,'finalPick()'),false);

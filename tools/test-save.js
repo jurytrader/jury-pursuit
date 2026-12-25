@@ -2,7 +2,7 @@
 const {chromium}=require('playwright'),http=require('http'),fs=require('fs'),ws=require('ws'),aedes=require('aedes')(),assert=require('assert');
 const s=http.createServer();new ws.Server({server:s}).on('connection',c=>aedes.handle(ws.createWebSocketStream(c)));s.listen(9401);
 const T={html:'text/html',js:'text/javascript',json:'application/json',jpg:'image/jpeg',png:'image/png',woff2:'font/woff2'},O=process.env.SHOTS||'/tmp';
-const site=http.createServer((q,r)=>{const f=q.url.split(/[?#]/)[0].replace(/^\/$/,'/index.html');try{let b=fs.readFileSync(__dirname+'/..'+f);if(f==='/index.html')b=String(b).replace("let seen='',","self.ev=s=>eval(s);let seen='',");r.setHeader('content-type',T[f.split('.').pop()]||'text/plain');r.end(b)}catch{r.statusCode=404;r.end()}}).listen(8400);
+const site=http.createServer((q,r)=>{const f=q.url.split(/[?#]/)[0].replace(/^\/$/,'/index.html');try{let b=require('./solo')(f,fs.readFileSync(__dirname+'/..'+f));if(f==='/index.html')b=String(b).replace("let seen='',","self.ev=s=>eval(s);let seen='',");r.setHeader('content-type',T[f.split('.').pop()]||'text/plain');r.end(b)}catch{r.statusCode=404;r.end()}}).listen(8400);
 const all=[];
 (async()=>{
  const b=await chromium.launch({args:['--autoplay-policy=no-user-gesture-required']}),errs=[],W=ms=>new Promise(r=>setTimeout(r,ms));

@@ -13,3 +13,5 @@ Before every release run `python3 tools/stamp.py`: it marks the new version so i
 
 The board's embossing is a picture, `board.webp`. If the board drawing changes, redo it with `node tools/relief.js && python3 tools/relief.py`.
 The spoken prompts in `voice/` were made with the open Kokoro voice model.
+
+There are six fixed teams, one per colour; every player picks one and a team shares one piece. In the code, turns and results belong to the team id, names and votes to the person. `tools/test-teams.js` covers this; the other suites use `tools/solo.js`, which seats each player on a colour of their own.

@@ -2,7 +2,7 @@ const {chromium}=require('playwright'),http=require('http'),fs=require('fs'),ws=
 const {createWebSocketStream}=ws,assert=require('assert');
 const mk=p=>{const s=http.createServer();new ws.Server({server:s}).on('connection',c=>aedes.handle(createWebSocketStream(c)));s.listen(p)};mk(9001);
 const T={html:'text/html',js:'text/javascript',json:'application/json'};
-const site=http.createServer((q,r)=>{const f=q.url.split(/[?#]/)[0].replace(/^\/$/,'/index.html');try{const b=fs.readFileSync(__dirname+'/..'+f);r.setHeader('content-type',T[f.split('.').pop()]||'text/plain');r.end(b)}catch{r.statusCode=404;r.end()}}).listen(8000);
+const site=http.createServer((q,r)=>{const f=q.url.split(/[?#]/)[0].replace(/^\/$/,'/index.html');try{const b=require('./solo')(f,fs.readFileSync(__dirname+'/..'+f));r.setHeader('content-type',T[f.split('.').pop()]||'text/plain');r.end(b)}catch{r.statusCode=404;r.end()}}).listen(8000);
 (async()=>{
  const b=await chromium.launch(),errs=[];
  const phone=async(hash='',w=390,h=844)=>{const c=await b.newContext({viewport:{width:w,height:h}});const p=await c.newPage();await p.addInitScript(()=>{if(!localStorage['jury-pursuit-4'])localStorage['jury-pursuit-4']='{"mode":"board"}'});p.on('pageerror',e=>errs.push(e.message));await p.addInitScript(()=>setInterval(()=>{const r=document.getElementById('res');if(r&&!r.hidden)document.getElementById('rgo').click()},25));

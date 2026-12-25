@@ -2,7 +2,7 @@
 const {chromium}=require('playwright'),http=require('http'),fs=require('fs'),ws=require('ws'),aedes=require('aedes')(),assert=require('assert');
 const s=http.createServer();new ws.Server({server:s}).on('connection',c=>aedes.handle(ws.createWebSocketStream(c)));s.listen(9301);
 const T={html:'text/html',js:'text/javascript',json:'application/json',jpg:'image/jpeg',png:'image/png',woff2:'font/woff2'},O=process.env.SHOTS||'/tmp';
-const site=http.createServer((q,r)=>{const f=q.url.split(/[?#]/)[0].replace(/^\/$/,'/index.html');try{let b=fs.readFileSync(__dirname+'/..'+f);if(f==='/index.html')b=String(b).replace("let seen='',","self.ev=s=>eval(s);let seen='',");r.setHeader('content-type',T[f.split('.').pop()]||'text/plain');r.end(b)}catch{r.statusCode=404;r.end()}}).listen(8300);
+const site=http.createServer((q,r)=>{const f=q.url.split(/[?#]/)[0].replace(/^\/$/,'/index.html');try{let b=require('./solo')(f,fs.readFileSync(__dirname+'/..'+f));if(f==='/index.html')b=String(b).replace("let seen='',","self.ev=s=>eval(s);let seen='',");r.setHeader('content-type',T[f.split('.').pop()]||'text/plain');r.end(b)}catch{r.statusCode=404;r.end()}}).listen(8300);
 const all=[];
 (async()=>{
  const b=await chromium.launch({args:['--autoplay-policy=no-user-gesture-required']}),errs=[],W=ms=>new Promise(r=>setTimeout(r,ms));
@@ -51,7 +51,7 @@ const all=[];
  }
 
  // landing on a needed pie is shouted on every phone; one already owned is not
- {await W(400);const N=await a.$$eval('#ups button',l=>l.map(e=>e.dataset.k)),id=await a.evaluate(()=>self.ev('S.pid')),spoke=p=>p.evaluate(()=>{self.said=[];self.spoke=k=>self.said.push(k)});for(const p of[a,k])await spoke(p);const go=(own)=>a.evaluate(own=>self.ev(`(own=>{const c=2,v=45;if(own)S.g.res['0000000000ff']=[S.pid,c,1,900,0,1,1,S.g.rd];S.g.cur=null;S.g.roll=null;S.g.up=S.pid;S.g.pos[S.pid]=42;S.g.pth=[];S.g.land=-1;commit();setTimeout(()=>{S.g.pos[S.pid]=v;S.g.pth=[42,43,44,45];S.g.land=c;commit()},500)})(${own})`),own);
+ {await W(400);const N=await a.$$eval('#ups button',l=>l.map(e=>e.dataset.k)),id=await a.evaluate(()=>self.ev('S.pid')),spoke=p=>p.evaluate(()=>{self.said=[];self.spoke=k=>self.said.push(k)});for(const p of[a,k])await spoke(p);const go=(own)=>a.evaluate(own=>self.ev(`(own=>{const c=2,v=45;if(own)S.g.res['0000000000ff']=[my(),c,1,900,0,1,1,S.g.rd];S.g.cur=null;S.g.roll=null;S.g.up=my();S.g.pos[my()]=42;S.g.pth=[];S.g.land=-1;commit();setTimeout(()=>{S.g.pos[my()]=v;S.g.pth=[42,43,44,45];S.g.land=c;commit()},500)})(${own})`),own);
   await go(0);for(const p of[a,k]){await p.waitForSelector('#big:not([hidden])',{timeout:4000});assert.match(await txt(p,'#big'),/Pie question!.*for the History pie/)}await W(900);await shot(a,'8pie');await shot(k,'8piek');for(const p of[a,k])assert.deepEqual(await p.evaluate(()=>self.said.filter(x=>x==='pie')),['pie']);await W(2600);for(const p of[a,k])assert(!await vis(p,'#big'));
   await go(1);await W(2200);for(const p of[a,k])assert(!await vis(p,'#big'),'already has that pie');await a.evaluate(()=>self.ev("S.g.land=-1;S.g.res['0000000000ff'][4]=1;commit()"));await W(300)}
  // the hop routines: no trick twice running, a finale at the end, upright again after each

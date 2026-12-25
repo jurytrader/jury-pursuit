@@ -2,7 +2,7 @@ const {chromium}=require('playwright'),http=require('http'),fs=require('fs'),ws=
 const {createWebSocketStream}=ws,assert=require('assert');
 const mk=p=>{const s=http.createServer();new ws.Server({server:s}).on('connection',c=>aedes.handle(createWebSocketStream(c)));s.listen(p)};mk(9101);
 const T={html:'text/html',js:'text/javascript',json:'application/json'};
-const site=http.createServer((q,r)=>{const f=q.url.split(/[?#]/)[0].replace(/^\/$/,'/index.html');try{const b=fs.readFileSync(__dirname+'/..'+f);r.setHeader('content-type',T[f.split('.').pop()]||'text/plain');r.end(b)}catch{r.statusCode=404;r.end()}}).listen(8100);
+const site=http.createServer((q,r)=>{const f=q.url.split(/[?#]/)[0].replace(/^\/$/,'/index.html');try{const b=require('./solo')(f,fs.readFileSync(__dirname+'/..'+f));r.setHeader('content-type',T[f.split('.').pop()]||'text/plain');r.end(b)}catch{r.statusCode=404;r.end()}}).listen(8100);
 (async()=>{
  const b=await chromium.launch(),errs=[],W=ms=>new Promise(r=>setTimeout(r,ms));
  const phone=async(w=390,h=844)=>{const p=await(await b.newContext({viewport:{width:w,height:h}})).newPage();await p.addInitScript(()=>{if(!localStorage['jury-pursuit-4'])localStorage['jury-pursuit-4']='{"mode":"board"}'});p.on('pageerror',e=>errs.push(e.message));await p.addInitScript(()=>setInterval(()=>{const r=document.getElementById('res');if(r&&!r.hidden)document.getElementById('rgo').click()},25));
@@ -14,7 +14,7 @@ const site=http.createServer((q,r)=>{const f=q.url.split(/[?#]/)[0].replace(/^\/
  const join=async(p,n)=>{await p.click('#joinBtn');await p.fill('#me1',n);await p.fill('#code',code);await p.click('#jf button');await W(1900)};
  await join(k,'Kai');await join(m,'Mum');
  // a player with no phone
- await a.fill('#add','Granny <b>');await a.click('#af button');await W(500);assert.equal(await a.locator('#who li').count(),4);await a.screenshot({path:'/tmp/s1panel.png',fullPage:true});await a.click('#done');
+ await a.fill('#add','Granny <b>');await a.click('#af button');await W(500);assert.equal(await a.locator('#who .mate').count(),4);await a.screenshot({path:'/tmp/s1panel.png',fullPage:true});await a.click('#done');
  for(const p of[a,k,m]){assert.equal(await p.locator('#ups button').count(),4);assert.equal(await up(p),'Dad')}assert.match(await txt(a,'#msg'),/Your turn/);assert.match(await txt(k,'#msg'),/^Dad answers/);
  const play=async(p,cat,ok,wait=700,reveal)=>{await p.evaluate(()=>scrollTo(0,0));await p.click(`#wheel g[data-i="${cat}"]`);await W(wait);await p.click('#flip',{position:{x:250,y:60}});await W(450);if(reveal){await p.click('#reveal');await W(2500)}await p.click(ok?'#right':'#wrong');await W(350)};
  // right keeps the turn, wrong passes it on, on every phone
@@ -42,7 +42,7 @@ const site=http.createServer((q,r)=>{const f=q.url.split(/[?#]/)[0].replace(/^\/
  // stats stay live while open; a new question replaces them; reload keeps everything
  await play(a,0,true);await W(400);assert.match(await txt(k,'#stats[hidden] #stS').catch(()=>''),/.*/);await k.reload();await k.waitForFunction(()=>!/Loading/.test(document.getElementById('msg').textContent));await W(1500);await k.click('#statsBtn');assert.match(await txt(k,'#stS'),/^12 questions/);await k.click('#stX');
  // removing a player keeps their answers but skips their turn
- await a.click('#gameBtn');await a.click('#who li:nth-child(4) [data-k]');await W(400);await a.click('#done');assert.equal(await m.locator('#ups button').count(),3);
+ await a.click('#gameBtn');await a.locator('#who .mate').nth(3).locator('[data-k]').click();await W(400);await a.click('#done');assert.equal(await m.locator('#ups button').count(),3);
  // end: ask, keep playing, ask again, then everyone gets the stats
  await m.evaluate(()=>{const s=document.getElementById('stats');if(!s.hidden)document.getElementById('stX').click()});
  await m.click('#end');await m.waitForTimeout(200);await m.screenshot({path:'/tmp/s5ask.png'});await m.keyboard.press('Escape');await W(1200);assert(await vis(a,'#gameBtn'));
