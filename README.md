@@ -15,3 +15,5 @@ The board's embossing is a picture, `board.webp`. If the board drawing changes, 
 The spoken prompts in `voice/` were made with the open Kokoro voice model.
 
 There are six fixed teams, one per colour; every player picks one and a team shares one piece. In the code, turns and results belong to the team id, names and votes to the person. `tools/test-teams.js` covers this; the other suites use `tools/solo.js`, which seats each player on a colour of their own.
+
+Skins: each has an entry in `SKINS` (colours and pictures), one in `TUNES` (sounds) and a block of CSS under `[data-skin=…]`. A skin belongs to one phone. The Arcade skin's fonts, VT323 and Press Start 2P, are under the SIL Open Font License.

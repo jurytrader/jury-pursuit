@@ -1,5 +1,5 @@
 // Keeps a copy of the game on the phone so it opens without a connection. The page and questions always come fresh when there is one.
-const CACHE='jury-pursuit',FILES=['./','questions.json','relays.js','mqtt.js','qrcode.js','wood.jpg','linen.png','board.webp','besley.woff2','shrikhand.woff2','manifest.webmanifest','icons/icon-192.png','voice/turn.mp3','voice/next.mp3','voice/pie.mp3','voice/win.mp3','voice/champ.mp3','voice/time.mp3'];
+const CACHE='jury-pursuit',FILES=['./','questions.json','relays.js','mqtt.js','qrcode.js','wood.jpg','linen.png','board.webp','besley.woff2','shrikhand.woff2','press-start.woff2','vt323.woff2','manifest.webmanifest','icons/icon-192.png','voice/turn.mp3','voice/next.mp3','voice/pie.mp3','voice/win.mp3','voice/champ.mp3','voice/time.mp3'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES.map(f=>new Request(f,{cache:'no-cache'})))).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));
 self.addEventListener('fetch',e=>{
