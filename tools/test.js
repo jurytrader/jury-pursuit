@@ -87,11 +87,11 @@ const site=http.createServer((q,r)=>{const f=q.url.split(/[?#]/)[0].replace(/^\/
  await b.click('#end');assert(await vis(b,'#dlg'));await b.screenshot({path:'/tmp/19ask.png'});await b.click('#dNo');await b.waitForTimeout(1200);assert(await vis(b,'#gameBtn')&&await vis(c,'#gameBtn'));await b.click('#end');await b.click('#dYes');for(const p of[b,c]){await p.waitForSelector('#stats:not([hidden])');await p.click('#stX');await p.waitForSelector('#pick:not([hidden])');assert(!await vis(p,'#end'));assert(!await vis(p,'#undoHome'));assert(await cnt(p)>=used)}
  assert(/Ann ended/.test(await txt(c,'#msg')));await c.screenshot({path:'/tmp/18ended.png'});
  await c.click('#joinBtn');await c.fill('#code',g);await c.click('#jf button');await c.waitForFunction(()=>/ended/.test(document.getElementById('msg').textContent),null,{timeout:6000});if(await vis(c,'#stX'))await c.click('#stX');
- await b.click('#start');await b.waitForTimeout(1800);assert(await vis(b,'#end'));assert(await cnt(b)>=used);await b.close();await c.close()}
+ await b.click('#start');await b.waitForTimeout(1800);assert(await vis(b,'#live')&&!await vis(b,'#wheel'));assert(await cnt(b)>=used);await b.close();await c.close()}
  await a.click('#gameBtn');await a.click('#leave');await a.waitForTimeout(900);await a.click('#start');await a.waitForTimeout(2500);assert.equal(parseInt(await txt(a,'#count')),nA+6);
  // years: 70 draws a category each Christmas on phones with NO memory must not repeat for five years
  const seenQ=new Map();
- for(let y=2026;y<2031;y++){const c=await b.newContext();const p=await c.newPage();await p.clock.setFixedTime(new Date(y,11,25,20));await p.route('**/fonts.g*/**',r=>r.abort());await p.goto('http://localhost:8000/');await p.waitForFunction(()=>/Land/.test(document.getElementById('msg').textContent));
+ for(let y=2026;y<2031;y++){const c=await b.newContext();const p=await c.newPage();await p.clock.setFixedTime(new Date(y,11,25,20));await p.route('**/fonts.g*/**',r=>r.abort());await p.goto('http://localhost:8000/');await p.waitForFunction(()=>/real board/.test(document.getElementById('msg').textContent));
   const qs=await p.evaluate(()=>{const o=[],$=i=>document.getElementById(i);for(let i=0;i<6;i++)for(let k=0;k<70;k++){document.querySelector(`#wheel g[data-i="${i}"]`).dispatchEvent(new MouseEvent('click',{bubbles:true}));o.push($('q').textContent);$('wrong').click()}return o});
   let rep=0;for(const q of qs){if(seenQ.has(q))rep++;seenQ.set(q,y)}console.log(y,'asked',qs.length,'repeats',rep);assert.equal(rep,0);await c.close()}
  const v=await phone('',320,568);await shot(v,'6small');const d=await phone('',720,800);await shot(d,'7wide');

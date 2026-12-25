@@ -50,6 +50,6 @@ const site=http.createServer((q,r)=>{const f=q.url.split(/[?#]/)[0].replace(/^\/
  assert.match(await txt(a,'#stS'),/Mum ended the game/);await a.screenshot({path:'/tmp/s6end.png',fullPage:true});
  await a.click('#stX');assert(await vis(a,'#pick')&&await vis(a,'#lastBtn'));await W(400);await a.reload();await a.waitForFunction(()=>!/Loading/.test(document.getElementById('msg').textContent));await a.click('#lastBtn');assert.match(await txt(a,'#stS'),/12 questions/);
  // a new game starts with clean stats
- await a.click('#stX');await a.click('#start');await W(1700);await a.click('#statsBtn');assert.match(await txt(a,'#stT'),/No answers yet/);
+ await a.click('#stX');await a.click('#start');await W(1700);await a.click('#done');await W(400);await a.click('#statsBtn');assert.match(await txt(a,'#stT'),/No answers yet/);
  console.log('errors',errs);assert(!errs.length);console.log('STATS PASS');process.exit()
 })().catch(e=>{console.error(e);process.exit(1)});

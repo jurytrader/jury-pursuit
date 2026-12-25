@@ -28,7 +28,7 @@ const all=[];
  // every throw stays on the table, ends flat in the middle and lasts long enough to enjoy
  {const F=await k.evaluate(()=>self.ev(`(()=>{let m=0,e=0,s=[];for(let i=0;i<300;i++){const f=flight(rid());m=Math.max(m,...f.path.slice(9).map(p=>Math.max(Math.abs(p.x),Math.abs(p.y))));const l=f.path.at(-1);e=Math.max(e,Math.abs(l.x)+Math.abs(l.y)+l.z+l.r);s.push(f.ms);if(f.path.some((p,j)=>j&&p.t<f.path[j-1].t))e=99}return[m,e,Math.min(...s),f0=flight(rid()).hits.length]})()`.replace('f0=','')));assert(F[0]<=44&&F[1]<.001&&F[2]>2200&&F[3]>=8,F.join())}
  // sand timer on for everyone
- await a.click('#gameBtn');await a.click('#tm button:nth-child(2)');await W(300);assert.equal((await G(k)).tm,30);await a.click('#done');
+ await a.click('#tm button:nth-child(2)');await W(300);assert.equal((await G(k)).tm,30);
  let asks=0,wrongs=0;
  for(let n=0;n<14&&wrongs<3;n++){
   const p=await vis(a,'#act')?a:k,o=p===a?k:a;await p.click('#act');

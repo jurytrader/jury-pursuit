@@ -13,10 +13,10 @@ const O=process.env.SHOTS||'/tmp',W=ms=>new Promise(r=>setTimeout(r,ms));
   const fits=async(what,sel)=>{const r=await p.evaluate(s=>{const e=s&&document.querySelector(s)?.getBoundingClientRect();return{iw:innerWidth,ih:innerHeight,sw:document.documentElement.scrollWidth,e:e&&[e.left,e.right,e.top,e.bottom]}},sel);const m=w+' '+what+' '+JSON.stringify(r);assert(r.iw===w&&r.sw<=w,m);if(sel){const [l,x,t,y]=r.e;assert(l>=0&&x<=w&&t>=0&&y<=h&&Math.abs(l-(w-x))<2&&Math.abs(t-(h-y))<2,m)}};
   await fits('home');await p.click('#start');await W(600);await fits('team box','#td');await p.screenshot({path:O+'/Y'+w+'.png'});await p.fill('#tU','Dad');await p.locator('#tL button').first().click();await W(300);await fits('team picked','#td');await p.click('#tX');await W(300);assert(!await open(p,'#td'));await fits('folded');await W(100);await ev(p,'openBoard()');for(const t of[300,900,1200,1500]){await W(t);await fits('opening '+t)}await ev(p,'closeCurtain();status();zoom(3)');await W(300);await fits('zoomed');await ev(p,"zoom(1);S.g.up=my();S.g.land=2;draw(2)");await W(400);await fits('card');await p.context().close()}
  // nothing opened yet: straight out. An open form closes first
- assert.equal(await at(a),'0,0');await a.click('#joinBtn');await W(100);assert.equal(await at(a),'1,1');await back(a);assert(await a.isHidden('#jf'));await home(a);
+ assert.equal(await at(a),'0,0');await a.click('#joinBtn');await W(100);assert(!await a.isVisible('#wheel')&&!await a.isVisible('#start'),'the join form has the screen to itself');assert.equal(await at(a),'1,1');await back(a);assert(await a.isHidden('#jf'));await home(a);
  await a.click('#start');await a.fill('#me2','Dad');await a.press('#me2','Tab');await W(1200);const code=await a.textContent('#gc');await k.click('#joinBtn');await k.fill('#me1','Kai');await k.fill('#code',code);await k.click('#jf button');await W(2000);
- // before the first move: the invite panel, then home, and Resume leads back to the same game and team
- const team=await ev(a,'my()');assert(await a.isVisible('#live'));await back(a);assert(await a.isHidden('#live'));assert.equal(await ev(a,'S.code'),code);await back(a);await home(a);assert.match(await a.textContent('#msg'),/stepped out.*Resume/);assert(!/#./.test(a.url()),a.url());
+ // in the waiting room: home, and Resume leads back to the same game and team
+ const team=await ev(a,'my()');assert(await a.isVisible('#live'));await back(a);await home(a);assert.match(await a.textContent('#msg'),/stepped out.*Resume/);assert(!/#./.test(a.url()),a.url());
  assert.equal(await ev(k,'playing().length'),2,'the others keep the player');await a.click('#saved [data-c]');await W(2200);assert.equal(await ev(a,'S.code+my()'),code+team);
  // mid-game: dialogs, zoom, settings and the turned card each take one step, and nothing changes for the others
  await ev(k,"opSeen='x'");await ev(a,"(()=>{S.g.op={id:rid(),w:my(),l:playing(),rd:0};opSeen=S.g.op.id;S.g.up=my();S.g.pos[my()]=45;S.g.land=2;commit()})()");await W(600);await ev(k,'if(opening)closeCurtain();status()');
@@ -31,7 +31,7 @@ const O=process.env.SHOTS||'/tmp',W=ms=>new Promise(r=>setTimeout(r,ms));
  // leaving in the ordinary way leaves no dead steps behind
  await k.click('#gameBtn');await k.click('#leave');await W(1300);await home(k);
  // a link to a game, opened in the same window, still works
- await k.evaluate(c=>{location.hash=c},code);await W(2600);assert.equal(await ev(k,'S.code'),code);await ev(k,"$('live').hidden=true;trail()");await back(k);await home(k);
+ await k.evaluate(c=>{location.hash=c},code);await W(2600);assert.equal(await ev(k,'S.code'),code);await back(k);await W(400);if(await ev(k,'S.code'))await back(k);await home(k);
  // and from the home screen it is out of the app
  await a.evaluate(()=>{history.back()}).catch(()=>{});await W(900);assert.equal(a.url(),'about:blank');
  assert.deepEqual(errs,[]);console.log('BACK PASS');process.exit()
