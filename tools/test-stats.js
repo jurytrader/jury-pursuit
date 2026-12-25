@@ -48,7 +48,7 @@ const site=http.createServer((q,r)=>{const f=q.url.split(/[?#]/)[0].replace(/^\/
  await m.click('#end');await m.waitForTimeout(200);await m.screenshot({path:'/tmp/s5ask.png'});await m.keyboard.press('Escape');await W(1200);assert(await vis(a,'#gameBtn'));
  await m.click('#end');await m.click('#dYes');for(const p of[a,k,m]){await p.waitForSelector('#stats:not([hidden])');assert.match(await txt(p,'#stS'),/12 questions/);assert.equal((await rows(p)).length,4)}
  assert.match(await txt(a,'#stS'),/Mum ended the game/);await a.screenshot({path:'/tmp/s6end.png',fullPage:true});
- await a.click('#stX');assert(await vis(a,'#pick')&&await vis(a,'#lastBtn'));await a.reload();await a.waitForFunction(()=>!/Loading/.test(document.getElementById('msg').textContent));await a.click('#lastBtn');assert.match(await txt(a,'#stS'),/12 questions/);
+ await a.click('#stX');assert(await vis(a,'#pick')&&await vis(a,'#lastBtn'));await W(400);await a.reload();await a.waitForFunction(()=>!/Loading/.test(document.getElementById('msg').textContent));await a.click('#lastBtn');assert.match(await txt(a,'#stS'),/12 questions/);
  // a new game starts with clean stats
  await a.click('#stX');await a.click('#start');await W(1700);await a.click('#statsBtn');assert.match(await txt(a,'#stT'),/No answers yet/);
  console.log('errors',errs);assert(!errs.length);console.log('STATS PASS');process.exit()

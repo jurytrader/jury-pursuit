@@ -10,6 +10,8 @@
 :root{color-scheme:dark;--bg:#40200f;--deep:#4a0f1d;--ivory:#f6e8c9;--ink:#2b160d;--gold:#d3aa55}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
+/* both need it: body's own clip only stays on body when html has one too, and without it the tilted board widens a phone's page and pushes pop-ups off the screen */
+html{overflow-x:hidden}
 body{margin:0;background:var(--bg);color:var(--ivory);font:500 17px/1.45 Besley,Georgia,serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
 button{font:700 17px/1.2 Besley,Georgia,serif;min-height:48px;border:0;border-radius:14px;padding:12px 18px;cursor:pointer;touch-action:manipulation}
@@ -842,17 +844,17 @@ function enlist(k,name,gone=0){const p=S.g.pl[k];if(p&&p[0]===name&&p[3]===gone)
 let ended='',parked=false;
 function quit(msg,look,kept){
  disconnect();ended=msg;parked=!!kept;if(!kept){if(S.saved)delete S.saved[S.code];if(Object.values(S.g.res).some(r=>!r[4]))S.last={pl:S.g.pl,res:S.g.res,rd:S.g.rd,at:Date.now()};else look=false}
- S.code='';S.joining=false;S.g={...fresh(),used:S.g.used,lv:S.g.lv,tm:S.g.tm||0,ds:S.g.ds||0};seenPos={};save();try{history.replaceState(null,'','#')}catch{}
+ S.code='';S.joining=false;S.g={...fresh(),used:S.g.used,lv:S.g.lv,tm:S.g.tm||0,ds:S.g.ds||0};seenPos={};save();here('')
  for(const d of document.querySelectorAll('dialog[open]'))d.close();afterFx=null;$('stats').hidden=true;if($('card').hidden)$('home').hidden=false;show();setup();if(look)openStats(S.last,msg);else if(kept)scrollTo(0,0);
 }
 /* ---- saved games: each phone keeps its own copy, so a game can be picked up again days later from any of them ---- */
-function park(msg){
- const {used,...g}=S.g,c=S.code;if(!c)return;if(!g.log.length&&!Object.keys(g.res).length)return quit(msg);
+function park(msg,keep){
+ const {used,...g}=S.g,c=S.code;if(!c)return;if(!keep&&!g.log.length&&!Object.keys(g.res).length)return quit(msg);
  S.saved=Object.fromEntries(Object.entries({...S.saved,[c]:{g,at:Date.now()}}).sort((a,b)=>b[1].at-a[1].at).slice(0,8));quit(msg,false,true);
 }
 function resume(c){
  const s=S.saved?.[c];if(!s||S.code)return;const used=S.g.used;delete S.saved[c];ended='';S.code=c;S.joining=true;S.g={...clean({...s.g,used:{}}),used};
- const me=S.g.pl[S.pid];S.name=S.name||me?.[0]||'';if(S.g.fx)fxSeen=S.g.fx.id;opSeen=S.g.op?.id||'';called=upNow()===my()?'':upNow();seenPos={};enlist(S.pid,S.name);save();try{history.replaceState(null,'','#'+c)}catch{}
+ const me=S.g.pl[S.pid];S.name=S.name||me?.[0]||'';if(S.g.fx)fxSeen=S.g.fx.id;opSeen=S.g.op?.id||'';called=upNow()===my()?'':upNow();seenPos={};enlist(S.pid,S.name);save();here(c)
  $('live').hidden=true;show();setup();connect();scrollTo(0,0);
 }
 async function saveGame(){
@@ -903,7 +905,7 @@ $('tL').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(tdK===S.p
 $('tF').onsubmit=e=>{e.preventDefault();if(tnm($('tN').value))nameTeam(side(tdK),$('tN').value);$('tN').value='';$('tN').blur()};
 $('tU').onchange=()=>{if(nm($('tU').value))rename(S.pid,$('tU').value)};
 $('tX').onclick=()=>{if(!$('tF').hidden&&tnm($('tN').value))nameTeam(side(tdK),$('tN').value);$('td').close()};
-$('td').addEventListener('cancel',e=>{if(unseated())e.preventDefault()});$('td').addEventListener('close',()=>{if(unseated())setTimeout(status,0)});
+$('td').addEventListener('cancel',e=>{if(unseated()){e.preventDefault();stepOut()}});$('td').addEventListener('close',()=>{if(unseated())stepOut()});
 $('teamBtn').onclick=$('teamBtn2').onclick=()=>teams(S.pid);
 // the code and square, from any screen, so anyone can bring another player in
 $('addBtn').onclick=$('addBtn2').onclick=()=>{$('vQ').innerHTML=$('qr').innerHTML;$('vC').textContent=S.code;$('inv').showModal()};$('vX').onclick=()=>$('inv').close();
@@ -944,9 +946,10 @@ function join(code,keep){
  if(S.code)park('Game saved.');ended='';
  if(!keep&&S.saved?.[code]){S.name=nm($('me1').value)||S.name;resume(code);return}
  S.code=code;S.joining=!keep;S.g={...fresh(),used:S.g.used,mode:S.mode||'dice',tm:S.g.tm||0,ds:S.g.ds||0,...(keep?{lv:S.g.lv,n:1,by:S.pid}:{})};
- S.name=nm($('me1').value)||S.name;S.g.pl={[S.pid]:[S.name,Date.now(),1,0,'','']};save();try{history.replaceState(null,'','#'+code)}catch{}
+ S.name=nm($('me1').value)||S.name;S.g.pl={[S.pid]:[S.name,Date.now(),1,0,'','']};save();here(code)
  show();setup();connect();
 }
+let trailT=0;
 function status(){
  const on=net&&net.cs.some(c=>c.connected),names=[...peers.values()].map(p=>p.name||'Someone');
  $('party').hidden=!LIVE;$('pick').hidden=!!S.code;$('gameBtn').hidden=$('gameRow').hidden=!S.code;$('lastBtn').hidden=!!S.code||!S.last;$('instBtn').hidden=!!S.code||APP||installed;$('inst2').hidden=!LIVE||APP||installed;$('gc').textContent=S.code;savedList();ballot();
@@ -962,7 +965,7 @@ function status(){
  $('mdBox').hidden=!S.code;$('dsBox').hidden=!dice();
  // what the table is waiting for in a dice game
  const DG=dice(),W=DG&&winner(),Q=DG&&!W?S.g.roll:null,Z=DG&&!W&&!Q?S.g.land:-1,n=who(U),F=DG&&full(U);
- $('wheel').toggleAttribute('hidden',DG);$('ring').hidden=!DG;$('home').classList.toggle('dg',DG);if(DG&&!lean.on){lean.on=1;lean(S.tilt??30)}if(DG){throwDie();pawns(P,U)}else{rolled=S.g.roll?.id||'';seenPos={}}
+ $('wheel').toggleAttribute('hidden',DG);$('ring').hidden=!DG;$('home').classList.toggle('dg',DG);clearTimeout(trailT);trailT=setTimeout(()=>trail(),0);if(DG&&!lean.on){lean.on=1;lean(S.tilt??30)}if(DG){throwDie();pawns(P,U)}else{rolled=S.g.roll?.id||'';seenPos={}}
  const spin=!!opening||Date.now()<still,shut=DG&&!opened(),hold=me&&[...peers.keys()].some(k=>side(k)&&side(k)!==U),mine=handles(U);
  const goals=Q&&!spin?[...reach(at(U),Q.n).keys()]:[];$('tg').classList.toggle('no',!mine);
  const gem=v=>v===0?full(U):isHQ(v)&&!pies(U).has(SP[v].c);
@@ -1196,7 +1199,6 @@ $('joinBtn').onclick=()=>{const f=$('jf');f.hidden=!f.hidden;$('joinBtn').setAtt
 $('gameBtn').onclick=()=>{$('live').hidden=!$('live').hidden;status();if(dice())scrollTo(0,0)};
 $('done').onclick=()=>{$('live').hidden=true;if(dice()&&!opened())openBoard();else status();focusBoard()};
 $('start').onclick=()=>{$('live').hidden=false;join(Array.from(crypto.getRandomValues(new Uint8Array(6)),b=>ABC[b%20]).join(''),true)};
-const asCode=s=>{s=s.toUpperCase().replace(/[^A-Z]/g,'');return s.length===6&&[...s].every(c=>ABC.includes(c))?s:''};
 $('jf').onsubmit=e=>{e.preventDefault();const c=asCode($('code').value);$('jerr').hidden=!!c;if(c)join(c);else $('jerr').textContent='Codes are 6 letters with no vowels. Check it on the first phone.'};
 $('me1').onchange=$('me2').onchange=e=>rename(S.pid,e.target.value);
 $('nameBtn').onclick=()=>player(S.pid);$('saveBtn').onclick=askSave;$('pX').onclick=()=>$('pd').close();
@@ -1209,6 +1211,37 @@ $('ups').onclick=e=>{const b=e.target.closest('button');if(b){const k=b.dataset.
 $('whoBtn').onclick=()=>{const q=cur();q.who=S.g.up=after(q.who);commit()};
 $('who').onclick=e=>{const b=e.target.closest('button');if(b?.dataset.r)return player(b.dataset.r);if(b?.dataset.t)return teams(b.dataset.t);if(b){const k=b.dataset.k;enlist(k,S.g.pl[k][0],1)}};
 $('af').onsubmit=e=>{e.preventDefault();const n=nm($('add').value);if(n){const k=rid();$('add').value='';enlist(k,n);teams(k)}};
+const asCode=s=>{s=s.toUpperCase().replace(/[^A-Z]/g,'');return s.length===6&&[...s].every(c=>ABC.includes(c))?s:''};
+/* ---- the back gesture: each one undoes the topmost thing on this phone only, then steps out of the game to the home screen, and only from there leaves the app.
+   The browser's history holds one entry for every step there is to take; p in its state says how many are below ---- */
+let pos=history.state?.p||0,trim=false,leaving=false;
+// steps further down can still carry the code of a game this phone has left; 'left' keeps a reload on one of them from walking back into it
+function here(code){try{const w=asCode(location.hash.slice(1));if(w&&w!==code)sessionStorage.left=w;if(code&&sessionStorage.left===code)delete sessionStorage.left;history.replaceState({p:pos},'','#'+code)}catch{}}
+const staleStep=()=>{try{return!!history.state&&sessionStorage.left===asCode(location.hash.slice(1))}catch{return false}};
+// out of the game but still a player in it: the others play on, and Resume leads straight back
+function stepOut(){
+ if(!S.code||leaving)return;leaving=true;const c=S.code,on=!!side(S.pid);hi({bye:1});if(!on&&S.g.pl[S.pid])enlist(S.pid,S.name,1);
+ setTimeout(()=>{leaving=false;if(S.code===c){if(on)park('You stepped out of the game.',true);else quit('You left before picking a team.')}scrollTo(0,0);trail()},300);
+}
+function layers(){
+ const up=i=>!$(i).hidden,card=up('card'),q=cur(),L=[...document.querySelectorAll('dialog[open]')].filter(d=>!(d.id==='td'&&unseated())).map(d=>()=>d.close());
+ if(up('tup'))L.push(closeTup);if(up('res'))L.push(closeFx);if(up('glory'))L.push(()=>$('glory').querySelector('button').click());
+ if(up('stats'))L.push(()=>$('stX').click());else if(card){if(q&&!q.open&&onBack())L.push(()=>turnTo(0))}
+ else{if(opening)L.push(()=>{closeCurtain();status();callTurn()});if(Z>1)L.push(()=>zoom(1));if($('setup').open)L.push(()=>{$('setup').open=false});if(up('live'))L.push(()=>{$('live').hidden=true;status()});if(!S.code&&up('jf'))L.push(()=>$('joinBtn').click())}
+ if(S.code&&!leaving)L.push(stepOut);return L;
+}
+function trail(){
+ if(trim)return;const n=layers().length,u=location.href;
+ try{while(pos<n)history.pushState({p:++pos},'',u);if(!n&&pos&&!leaving){trim=true;history.go(-pos)}}catch{}
+}
+addEventListener('popstate',e=>{
+ // a link to another game opened in this window
+ if(!e.state){const c=asCode(location.hash.slice(1));pos++;if(c&&c!==S.code){try{history.replaceState({p:pos},'')}catch{}return}here(S.code);return}
+ const back=e.state.p<pos;pos=e.state.p;here(S.code);if(trim){trim=false;trail();return}
+ if(back)layers()[0]?.();trail();
+});
+here(!staleStep()&&asCode(location.hash.slice(1))||S.code);
+for(const e of['click','keyup','toggle'])addEventListener(e,()=>setTimeout(trail,0),true);
 const fromLink=()=>{const c=LIVE&&asCode(location.hash.slice(1));if(c&&c!==S.code){join(c);if(!S.name){$('live').hidden=false;status()}return true}};
 addEventListener('hashchange',fromLink);
 try{navigator.storage?.persist?.().catch(()=>{})}catch{}
@@ -1220,7 +1253,7 @@ async function load(){
  }catch{$('msg').innerHTML='The questions did not load. Check your connection. <button id="retry">Try again</button>';$('retry').onclick=()=>{$('msg').textContent='Loading the questions…';load()}}
 }
 /* ---- as an app: install, open offline, and offer new versions (an installed app has no refresh button) ---- */
-const VERSION='1f16441db9',APP=matchMedia('(display-mode:standalone)').matches||navigator.standalone===true;
+const VERSION='b55add41c2',APP=matchMedia('(display-mode:standalone)').matches||navigator.standalone===true;
 let offer=null;
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();offer=e;status()});
 addEventListener('appinstalled',()=>{offer=null;installed=true;status()});

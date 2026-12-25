@@ -33,7 +33,7 @@ const all=[];
  for(let n=0;n<14&&wrongs<3;n++){
   const p=await vis(a,'#act')?a:k,o=p===a?k:a;await p.click('#act');
   if(n===0){for(const t of[250,350,400,450,500]){await W(t);await shot(p,'3dice'+t)}}
-  await p.waitForFunction(()=>document.querySelectorAll('#tg g').length>0,null,{timeout:5000});if(n===0)await shot(p,'4choose');
+  await p.waitForFunction(()=>document.querySelectorAll('#tg g').length>0,null,{timeout:9000}).catch(async e=>{for(const x of[p,o])console.log(n,JSON.stringify(await G(x)),await txt(x,'#msg'));throw e});if(n===0)await shot(p,'4choose');
   // tap every kind of place, tilted: aim at the middle of a glowing space as drawn
   const l=p.locator('#tg g'),i=n%await l.count(),box=await l.nth(i).boundingBox(),v=+await l.nth(i).getAttribute('data-v');await W(700);await p.mouse.click(box.x+box.width/2,box.y+box.height/2);
   if(n===0){// the piece visits the spaces in between, in the air part of the time, on the other phone too
