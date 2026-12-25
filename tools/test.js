@@ -5,7 +5,7 @@ const T={html:'text/html',js:'text/javascript',json:'application/json'};
 const site=http.createServer((q,r)=>{const f=q.url.split(/[?#]/)[0].replace(/^\/$/,'/index.html');try{const b=fs.readFileSync(__dirname+'/..'+f);r.setHeader('content-type',T[f.split('.').pop()]||'text/plain');r.end(b)}catch{r.statusCode=404;r.end()}}).listen(8000);
 (async()=>{
  const b=await chromium.launch(),errs=[];
- const phone=async(hash='',w=390,h=844)=>{const c=await b.newContext({viewport:{width:w,height:h}});const p=await c.newPage();p.on('pageerror',e=>errs.push(e.message));
+ const phone=async(hash='',w=390,h=844)=>{const c=await b.newContext({viewport:{width:w,height:h}});const p=await c.newPage();await p.addInitScript(()=>{if(!localStorage['jury-pursuit-4'])localStorage['jury-pursuit-4']='{"mode":"board"}'});p.on('pageerror',e=>errs.push(e.message));
   await p.route('**/relays.js',r=>r.fulfill({contentType:'text/javascript',body:"const RELAYS=['ws://localhost:9001','ws://localhost:9009'];"}));await p.route('**/fonts.g*/**',r=>r.abort());
   await p.goto('http://localhost:8000/'+hash);await p.waitForFunction(()=>!/Loading/.test(document.getElementById('msg').textContent));return p};
  const vis=(p,s)=>p.isVisible(s),txt=(p,s)=>p.textContent(s),shot=(p,n)=>p.screenshot({path:`/tmp/${n}.png`});

@@ -7,7 +7,7 @@ for c in 'geography entertainment history arts science sports'.split():
         f=f'{d}/{c}.jsonl'
         if not os.path.exists(f): continue
         rows=[json.loads(l) for l in open(f,encoding='utf8') if l.strip()]
-        rows=[x for x in rows if not canadian(*x)]
+        rows=[x for x in rows if d=='q' or not canadian(*x)]
         print(c,d,len(rows));out+=[json.dumps([c,q.strip(),a.strip(),*e],ensure_ascii=False) for q,a in rows]
 open('../questions.json','w',encoding='utf8').write('[\n'+',\n'.join(out)+'\n]\n');print(len(out))
 
