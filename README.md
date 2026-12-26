@@ -2,12 +2,14 @@
 3,000 fresh questions (500 in each of six categories) for playing a classic wedge trivia game on the real board.
 Open the page on a phone, tap the category you landed on. "Start a group game" and "Join a game" link several phones into one live game.
 
-- `index.html` the game, `questions.json` the questions, `relays.js` the public MQTT relays that carry the (encrypted) game state
+- `index.html` the game, `questions.json` the questions, `notes.json` the line of context under each answer, `relays.js` the public MQTT relays that carry the (encrypted) game state
 - `mqtt.js` (MQTT.js 5.10.1, MIT) and `qrcode.js` (qrcode-generator 1.4.4, MIT) are third-party libraries
 
 Group games track whose turn it is, each player's share of right answers, answering time and streaks. `tools/test-stats.js` covers this.
 
 Group games can be played without the physical board: roll, choose where to move on the on-screen board, collect six pies, then win from the middle. `tools/test-dice.js` plays whole games against a separate copy of the rules.
+
+Questions live in `tools/q` and `tools/easy`, their notes in `tools/notes`; `cd tools && python3 build.py` checks that every question has a note and writes both files.
 
 Before every release run `python3 tools/stamp.py`: it marks the new version so installed apps offer the update.
 

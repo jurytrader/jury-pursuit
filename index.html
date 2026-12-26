@@ -88,8 +88,10 @@ hr{border:0;border-top:2px solid #5e1a2b;margin:22px 0}#wait{margin:0;min-height
 .shade{position:absolute;inset:-12px;background:#1a0208;opacity:var(--s,0);pointer-events:none}
 @container (max-height:510px){.backf .em{display:none}}
 #q,#ans{margin:0;font-weight:700;line-height:1.22;text-wrap:balance;overflow-wrap:break-word;max-width:100%;outline:none}
-#q{font-size:clamp(19px,min(7.2cqw,5.9cqh),34px)}#ans{font-weight:800;font-size:clamp(24px,min(10cqw,8cqh),46px)}
-#ans.sm{font-size:clamp(20px,min(7.4cqw,5.6cqh),34px)}
+#q{font-size:clamp(19px,min(7.2cqw,5.9cqh),34px)}#ans{font-weight:800;font-size:calc(var(--z,1)*clamp(24px,min(10cqw,8cqh),46px))}
+#ans.sm{font-size:calc(var(--z,1)*clamp(20px,min(7.4cqw,5.6cqh),34px))}
+/* a line of context under the answer */
+#why{margin:0;max-width:34ch;font-weight:500;font-size:max(13px,var(--z,1)*clamp(15px,min(4.9cqw,3.5cqh),22px));line-height:1.3;text-wrap:pretty;overflow-wrap:break-word}#rw{margin:0;padding-top:12px;border-top:1px solid #0003;font-size:17px;line-height:1.35;text-wrap:pretty}[data-skin=arcade] #rw{border-color:#4a35b8}[data-skin=arcade] :is(#why,#rw){font-weight:400}.backf:has(#why:not([hidden])){gap:2.4cqh}@media(max-height:620px){.backf:has(#why:not([hidden])){padding:10px 14px;gap:7px}.backf:has(#why:not([hidden])) #acts{margin-top:0}#res{gap:12px;padding:12px 16px}#res #rc{padding:14px 16px 34px;gap:8px;min-height:0}#res :is(#rq,#rw){font-size:15px;line-height:1.28}#res #rw{padding-top:8px}#res #jab{font-size:19px;max-width:30ch}#res #stamp{font-size:30px}}
 #card footer{display:grid;gap:10px;padding:12px 16px max(20px,env(safe-area-inset-bottom));width:100%;max-width:760px;margin:0 auto}
 #card footer button{min-height:62px;font-size:20px}
 #toWheel{background:transparent;color:var(--ivory);border:2px solid var(--ivory);font-size:17px;min-height:52px;display:flex;align-items:center;justify-content:center;gap:10px;width:100%;margin-top:6px}#toWheel[hidden]{display:none}@media(max-height:620px){#wait{min-height:0;font-size:15px}#card footer{gap:4px;padding-top:6px;padding-bottom:10px}#toWheel{min-height:44px!important;padding:6px}#acts{gap:7px!important}#acts button{min-height:46px!important}}#toWheel svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.4}
@@ -305,12 +307,12 @@ details{background:var(--foot)}input{border-radius:7px;box-shadow:inset 0 2px 5p
 <main><p id="note" hidden>You have used every question in this category, so they are starting over.</p>
 <div id="cd" aria-hidden="true"></div><div id="deck"><div id="flip" role="group" tabindex="0" aria-label="Question card. Flip for the answer.">
 <div class="face front"><svg viewBox="-32 -32 64 64" class="em" aria-hidden="true"></svg><h2 id="q" tabindex="-1"></h2><i class="shade"></i></div>
-<div class="face backf"><svg viewBox="-32 -32 64 64" class="em" aria-hidden="true"></svg><p id="ans"></p><div id="acts"><button id="reveal"><svg viewBox="-12 -12 24 24" aria-hidden="true"><path d="M-10 0C-5-8 5-8 10 0C5 8-5 8-10 0"/><circle r="3"/></svg>Reveal to everyone</button><div id="marks"><button id="right"><svg viewBox="-12 -12 24 24" aria-hidden="true"><path d="M-8 0L-2 6L9-6"/></svg>Right</button><button id="wrong"><svg viewBox="-12 -12 24 24" aria-hidden="true"><path d="M-7-7L7 7M7-7L-7 7"/></svg>Wrong</button></div></div><i class="shade"></i></div>
+<div class="face backf"><svg viewBox="-32 -32 64 64" class="em" aria-hidden="true"></svg><p id="ans"></p><p id="why" hidden></p><div id="acts"><button id="reveal"><svg viewBox="-12 -12 24 24" aria-hidden="true"><path d="M-10 0C-5-8 5-8 10 0C5 8-5 8-10 0"/><circle r="3"/></svg>Reveal to everyone</button><div id="marks"><button id="right"><svg viewBox="-12 -12 24 24" aria-hidden="true"><path d="M-8 0L-2 6L9-6"/></svg>Right</button><button id="wrong"><svg viewBox="-12 -12 24 24" aria-hidden="true"><path d="M-7-7L7 7M7-7L-7 7"/></svg>Wrong</button></div></div><i class="shade"></i></div>
 </div></div></main>
 <footer><p id="wait"></p><button id="addBtn2" hidden>Add a player</button><div id="foot"><button id="tmr" hidden></button><button id="whoBtn" hidden></button><button id="toWheel"><svg viewBox="-12 -12 24 24" aria-hidden="true"><circle r="10"/><path d="M0-10V10M-8.7-5L8.7 5M-8.7 5L8.7-5"/></svg><span id="tw">Wheel</span></button></div></footer>
 </section>
 <section id="stats" hidden><div id="stW"></div><h2 id="stT" tabindex="-1"></h2><p id="stS"></p><div id="stB"></div><button id="again" hidden>Play again, same players</button><button id="stX">Back to the game</button></section>
-<section id="res" role="dialog" aria-modal="true" aria-labelledby="ra" hidden><div id="rc"><p id="rq"></p><p id="ra" tabindex="-1"></p><div id="stamp"></div></div><p id="jab"></p><div id="rb"><button id="rundo">Undo</button><button id="rgo">Carry on</button></div><div id="prop" aria-hidden="true"></div></section>
+<section id="res" role="dialog" aria-modal="true" aria-labelledby="ra" aria-describedby="rw" hidden><div id="rc"><p id="rq"></p><p id="ra" tabindex="-1"></p><p id="rw" hidden></p><div id="stamp"></div></div><p id="jab"></p><div id="rb"><button id="rundo">Undo</button><button id="rgo">Carry on</button></div><div id="prop" aria-hidden="true"></div></section>
 <div id="glory" role="dialog" aria-modal="true" aria-labelledby="gT" hidden></div>
 <div id="big" role="status" hidden></div>
 <div id="tup" role="alertdialog" aria-labelledby="tN1" hidden><svg viewBox="-32 -32 64 64" aria-hidden="true"><path d="M-18-24H18M-18 24H18M-13-24C-13-6-3-6-3 0S-13 6-13 24M13-24C13-6 3-6 3 0S13 6 13 24" fill="none" stroke="#ffe08a" stroke-width="4.5" stroke-linecap="round"/><path d="M-10 22C-10 14-5 11 0 9C5 11 10 14 10 22Z" fill="#edb931"/></svg><b id="tN1">Time’s Up!</b><span id="tN2"></span><button class="go">Back to the card</button></div>
@@ -1153,12 +1155,16 @@ function verdict(){
  const f=S.g.fx,joined=!fxN&&S.g.n>1;fxN=S.g.n;if(joined&&f)fxSeen=f.id; // just joined: the last verdict is old news
  if(!f){fxSeen='';closeFx();return}if(f.id===fxSeen)return;fxSeen=f.id;const row=D?.[C[f.i].id].get(f.j);if(!row)return;
  const c=C[f.i],n=f.who?who(f.who):S.name||'friend',L=f.ok?CHEERS:JABS,grim=!f.ok&&GRIM.test(row[0]+' '+row[1]),R=$('res');
- $('rc').style.setProperty('--c',c.c);$('rq').textContent=row[0];$('ra').textContent=row[1];$('ra').style.fontSize=row[1].length>38?'23px':'';$('stamp').textContent=f.ok?'Right!':'Wrong!';$('stamp').className=f.ok?'ok':'';
+ $('rc').style.setProperty('--c',c.c);$('rq').textContent=row[0];$('ra').textContent=row[1];$('ra').style.fontSize=row[1].length>38?'23px':'';tell('rw',f.j);$('stamp').textContent=f.ok?'Right!':'Wrong!';$('stamp').className=f.ok?'ok':'';
  $('jab').textContent=(grim?'Not this time, {n}.':L[f.k%L.length]).replaceAll('{n}',n);$('rundo').hidden=mineFx!==f.id;
  R.hidden=false;R.className='';void R.offsetWidth;R.className=f.ok?'in':'in no';$('prop').innerHTML=f.ok||grim?'':PROPS[Math.floor(f.k/L.length)%3]();$('ra').focus({preventScroll:true});
  play(t=>{SND.thud(t);f.ok?SND.right(t+.6):SND.wrong(t+.5)});
- clearTimeout(fxTimer);fxTimer=setTimeout(closeFx,veil||winner()?2700:f.ok?6000:9000);
+ clearTimeout(fxTimer);fxTimer=setTimeout(closeFx,N[f.j]?(veil||winner()?5200:f.ok?9500:11500):veil||winner()?2700:f.ok?6000:9000);
 }
+// why the answer is the answer; the game plays on without it if the notes have not arrived
+function tell(id,j){const t=N[j]||'',e=$(id);e.textContent=t;e.hidden=!t}
+// a long answer with a long note steps down in size until both fit the card
+function snug(){const B=$('ans').parentNode;let z=1;for(;;){B.style.setProperty('--z',z);const L=[...B.children].filter(e=>e.offsetHeight&&e.tagName!=='I'),l=L.at(-1);if(z<.66||!l||(L[0].offsetTop>=8&&l.offsetTop+l.offsetHeight<=B.clientHeight-8))return;z-=.06}}
 function closeFx(){clearTimeout(fxTimer);if(!$('res').hidden){$('res').hidden=true;$('prop').innerHTML='';callNow?.();if(veil)crown()}const a=afterFx;afterFx=null;if(a)a()}
 $('rgo').onclick=closeFx;$('rundo').onclick=()=>{afterFx=null;closeFx();undo()};$('res').onclick=e=>{if(e.target===$('res'))closeFx()};$('res').onkeydown=e=>{if(e.key==='Escape')closeFx()};
 let seen='',cheered=winner();
@@ -1181,6 +1187,7 @@ const k=q.i+':'+q.j+':'+S.g.ep,fresh=k!==seen;
  if(fresh){seen=k;turnTo(0,false);const d=$('deck');d.classList.remove('deal');void d.offsetWidth;d.classList.add('deal');$('q').focus({preventScroll:true})}
  // the answer is on the back only for those allowed to turn the card
  $('ans').classList.toggle('sm',(q.open||mine)&&r[1].length>38);if(q.open||mine)$('ans').textContent=r[1];else $('ans').textContent='';
+ tell('why',q.open||mine?q.j:'');snug();
  if(!mine&&!q.open&&onBack()){drag=null;turnTo(angle-180)}
  else if(q.open&&(q.open!==shown||fresh)&&!onBack()){drag=null;turnTo(angle+180,!fresh)}
  shown=q.open;
@@ -1192,7 +1199,7 @@ let angle=0,drag=null,shown=false;
 const onBack=()=>Math.abs(Math.round(angle/180))%2===1;
 const mayFlip=()=>{const q=cur();return !!q&&(q.open||ours(q))};
 function pose(){const f=$('flip').style;f.setProperty('--a',angle+'deg');f.setProperty('--s',(Math.abs(Math.sin(angle*Math.PI/180))*.38).toFixed(3))}
-const label=()=>{const q=cur();$('flip').setAttribute('aria-label',onBack()?'Answer: '+$('ans').textContent+'. Flip for the question.':'Question: '+$('q').textContent+(mayFlip()?' Flip for the answer.':''))};
+const label=()=>{const q=cur();$('flip').setAttribute('aria-label',onBack()?'Answer: '+$('ans').textContent+'. '+$('why').textContent+' Flip for the question.':'Question: '+$('q').textContent+(mayFlip()?' Flip for the answer.':''))};
 function turnTo(a,smooth=true){$('flip').classList.toggle('go',smooth);angle=Math.round(a/180)*180;pose();$('acts').inert=!onBack();label();if(smooth&&!$('card').hidden)play(SND.flip)}
 const settle=a=>turnTo(a);
 const flip=dir=>{if(mayFlip())settle(angle+180*dir);else{turnTo(angle)}};
@@ -1323,17 +1330,19 @@ addEventListener('popstate',e=>{
 here(!staleStep()&&asCode(location.hash.slice(1))||S.code);
 for(const e of['click','keyup','toggle'])addEventListener(e,()=>setTimeout(trail,0),true);
 const fromLink=()=>{const c=LIVE&&asCode(location.hash.slice(1));if(c&&c!==S.code){join(c);return true}};
-addEventListener('hashchange',fromLink);
+addEventListener('hashchange',fromLink);addEventListener('resize',()=>{if(!$('card').hidden)snug()});
 try{navigator.storage?.persist?.().catch(()=>{})}catch{}
+let N={};
+async function loadNotes(){try{const r=await fetch('notes.json',{cache:'no-cache'});if(!r.ok)throw 0;N=await r.json();if(!$('card').hidden)show()}catch{setTimeout(loadNotes,30000)}}
 async function load(){
  try{
   const r=await fetch('questions.json',{cache:'no-cache'});if(!r.ok)throw 0;
   const d={};for(const [c,q,a,e,id] of await r.json())(d[c]??=new Map).set(id||qid(q),[q,a,e]);
-  D=d;status();show();
+  D=d;status();show();loadNotes();
  }catch{$('msg').innerHTML='The questions did not load. Check your connection. <button id="retry">Try again</button>';$('retry').onclick=()=>{$('msg').textContent='Loading the questions…';load()}}
 }
 /* ---- as an app: install, open offline, and offer new versions (an installed app has no refresh button) ---- */
-const VERSION='915aed2c52',APP=matchMedia('(display-mode:standalone)').matches||navigator.standalone===true;
+const VERSION='9a077fe111',APP=matchMedia('(display-mode:standalone)').matches||navigator.standalone===true;
 let offer=null;
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();offer=e;status()});
 addEventListener('appinstalled',()=>{offer=null;installed=true;status()});

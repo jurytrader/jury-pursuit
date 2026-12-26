@@ -25,3 +25,12 @@ import collections
 P=[json.loads(l) for l in out];ids=[int(x[4],36) if len(x)>4 else qid(x[1]) for x in P]
 assert len(set(ids))==len(ids),'two questions share an id: reword one'
 print('per yearly share:',sorted(collections.Counter((x[0],len(x)>3 and x[3]==1,i%5) for x,i in zip(P,ids)).values()))
+
+# one note per question, shown under the answer: notes/<category>.tsv, id TAB note
+N={}
+for c in 'geography entertainment history arts science sports'.split():
+    for l in open(f'notes/{c}.tsv',encoding='utf8'):
+        if l.strip(): i,t=l.rstrip('\n').split('\t');assert i not in N,i;N[i]=t
+K=[x[4] if len(x)>4 else b36(qid(x[1])) for x in P]
+no=[x[1] for x,i in zip(P,K) if i not in N];assert not no,('no note for',len(no),no[:5])
+open('../notes.json','w',encoding='utf8').write('{\n'+',\n'.join(json.dumps(i)+':'+json.dumps(N[i],ensure_ascii=False) for i in K)+'\n}\n');print('notes',len(K))
