@@ -1,7 +1,7 @@
 // multiple choice, and the card that opens by itself once a piece has landed
 const {chromium}=require('playwright'),http=require('http'),fs=require('fs'),ws=require('ws'),aedes=require('aedes')(),assert=require('assert');const {createWebSocketStream}=ws;
 const hs=http.createServer();new ws.Server({server:hs}).on('connection',c=>aedes.handle(createWebSocketStream(c)));hs.listen(9781);
-http.createServer((q,r)=>{const f=q.url.split(/[?#]/)[0].replace(/^\/$/,'/index.html');try{let b=require('./solo')(f,fs.readFileSync(__dirname+'/..'+f));if(f==='/index.html')b=String(b).replace("let seen='',","self.ev=s=>eval(s);let seen='',");r.setHeader('content-type',{html:'text/html',js:'text/javascript',json:'application/json',webp:'image/webp',woff2:'font/woff2'}[f.split('.').pop()]||'application/octet-stream');r.end(b)}catch{r.statusCode=404;r.end()}}).listen(8780);
+http.createServer((q,r)=>{const f=q.url.split(/[?#]/)[0].replace(/^\/$/,'/index.html');try{let b=require('./solo')(f,fs.readFileSync(__dirname+'/..'+f));if(f==='/index.html')b=String(b).replace('mc:0,mx:0','mc:1,mx:0').replace("let seen='',","self.ev=s=>eval(s);let seen='',");r.setHeader('content-type',{html:'text/html',js:'text/javascript',json:'application/json',webp:'image/webp',woff2:'font/woff2'}[f.split('.').pop()]||'application/octet-stream');r.end(b)}catch{r.statusCode=404;r.end()}}).listen(8780);
 const O=process.env.SHOTS||'/tmp',W=ms=>new Promise(r=>setTimeout(r,ms)),all=[];
 (async()=>{const b=await chromium.launch(),errs=[];
  const phone=async(relay=true)=>{const p=await(await b.newContext({viewport:{width:390,height:780},isMobile:true,hasTouch:true})).newPage();p.on('pageerror',e=>errs.push(e.message));p.setDefaultTimeout(9000);await p.route('**/relays.js',r=>r.fulfill({contentType:'text/javascript',body:relay?"const RELAYS=['ws://localhost:9781'];":'const RELAYS=[];'}));await p.goto('http://localhost:8780/');await p.waitForFunction(()=>self.ev&&!/Loading/.test(document.getElementById('msg').textContent)&&self.ev('Object.keys(MC).length>4000'));p.ev=s=>p.evaluate(s=>self.ev(s),s);p.ops=()=>p.$$eval('#mc .op',l=>l.map(e=>e.tagName+':'+e.lastChild.textContent));all.push(p);return p};
@@ -9,9 +9,8 @@ const O=process.env.SHOTS||'/tmp',W=ms=>new Promise(r=>setTimeout(r,ms)),all=[];
  // land a piece for real: a roll of n, then the space asked for
  const go=async(p,from,n,want)=>{await p.ev(`(()=>{S.g.pos[upNow()]=${from};S.g.land=-1;S.g.cur=null;S.g.roll={n:${n},id:rid()};rolled=S.g.roll.id;seenPos[upNow()]=${from};still=0;commit()})()`);await W(250);const v=await p.ev(`[...reach(${from},${n}).keys()].find(v=>${want})`);assert(v>=0,'a space to land on');await p.ev(`still=0;move(${v})`);return v};
 
- // on the wheel, no game: off by default, on and off again, even with a question open
- const w=await phone(false);await w.tap('#wheel g[data-i="2"]');await open(w);assert(await w.isHidden('#mc'));assert.equal(await w.ev('mayFlip()'),true);
- await w.ev("$('ma').lastChild.click()");await W(200);assert.equal((await w.ops()).length,4,'the open question gets its choices');assert.equal(new Set(await w.ops()).size,4);assert.equal(await w.ev('mayFlip()'),false,'no peeking while picking');
+ // on the wheel, no game: on by default, off and on again, even with a question open
+ const w=await phone(false);await w.tap('#wheel g[data-i="2"]');await open(w);await W(200);assert.equal((await w.ops()).length,4,'the open question gets its choices');assert.equal(new Set(await w.ops()).size,4);assert.equal(await w.ev('mayFlip()'),false,'no peeking while picking');
  await w.ev("$('ma').firstChild.click()");await W(200);assert(await w.isHidden('#mc'));assert.equal(await w.ev('mayFlip()'),true,'classic again');await w.ev("$('ma').lastChild.click()");
  const before=await w.ops();await w.reload();await open(w);await w.waitForSelector('#mc:not([hidden])');assert.deepEqual(await w.ops(),before,'same order after a reload');await w.screenshot({path:O+'/H1.png'});
  await tapOp(w,false);await w.waitForSelector('#res:not([hidden])');assert.equal(await w.textContent('#stamp'),'Wrong!');assert.match(await w.textContent('#rs'),/^You said \S/);await w.screenshot({path:O+'/H2.png'});
@@ -21,7 +20,7 @@ const O=process.env.SHOTS||'/tmp',W=ms=>new Promise(r=>setTimeout(r,ms)),all=[];
  {const n=await w.ev(`(()=>{const n=[0,0,0,0];for(const c of C)for(const [j] of D[c.id])n[choices({i:C.indexOf(c),j,at:Date.now()}).findIndex(o=>o.i===0)]++;return n})()`),t=n.reduce((a,x)=>a+x,0);assert(n.every(x=>x>t*.21&&x<t*.29),'the right one sits anywhere: '+n)}
 
  // solo: the card opens by itself, once; Board leaves the button instead; roll again and the middle do not open one
- {const p=await phone(false);await p.click('#soloBtn');await W(400);await go(p,0,3,'SP[v].c>=0');assert(await p.isHidden('#act'),'no button while the card is on its way');await open(p);assert.equal(await p.ev('S.g.cur.i'),await p.ev('SP[at(my())].c'));assert(await p.isHidden('#mc'),'classic here');
+ {const p=await phone(false);await p.click('#soloBtn');await W(400);assert.equal(await p.ev('S.g.mc'),1);await p.ev("$('ma').firstChild.click()");await go(p,0,3,'SP[v].c>=0');assert(await p.isHidden('#act'),'no button while the card is on its way');await open(p);assert.equal(await p.ev('S.g.cur.i'),await p.ev('SP[at(my())].c'));assert(await p.isHidden('#mc'),'classic here');
   await p.click('#toWheel');await shut(p);await W(1800);assert(await p.isHidden('#card'),'not dealt again');assert.match(await p.textContent('#act'),/^Show the/);await p.click('#act');await open(p);await p.click('#undo');await shut(p);await W(1500);assert(await p.isHidden('#card'));
   await p.ev('undo()');await W(200);
   await go(p,31,2,'SP[v].c<0');await W(3000);assert(await p.isHidden('#card'),'roll again');assert.match(await p.textContent('#act'),/Roll/);
@@ -33,7 +32,7 @@ const O=process.env.SHOTS||'/tmp',W=ms=>new Promise(r=>setTimeout(r,ms)),all=[];
  // a group: one phone that is not answering deals it, both see the same choices, and only the answering player can tap
  const a=await phone(),k=await phone();await a.click('#start');await a.fill('#me2','Dad');await a.press('#me2','Tab');await W(1500);const code=await a.textContent('#gc');
  await k.click('#joinBtn');await k.fill('#me1','Kai');await k.fill('#code',code);await k.click('#jf button');await W(1900);await a.ev("(()=>{S.g.op={id:rid(),w:my(),l:playing(),rd:0};opSeen=S.g.op.id;S.g.up=my();closeCurtain();commit()})()");await W(500);await k.ev('if(opening)closeCurtain();status()');
- await a.ev("$('ma').lastChild.click()");await W(400);assert.equal(await k.ev('S.g.mc'),1,'the switch reaches the other phone');
+ await a.ev("$('ma').firstChild.click()");await W(400);assert.equal(await k.ev('S.g.mc'),0);await a.ev("$('ma').lastChild.click()");await W(400);assert.equal(await k.ev('S.g.mc'),1,'the switch reaches the other phone');
  await go(a,0,3,'SP[v].c>=0');await Promise.all([open(a),open(k)]);await W(500);assert.equal(await a.ev('S.g.cur.pid'),await k.ev('S.pid'),'the other player holds the answer');assert.equal(await a.ev('S.g.log.filter(l=>l.did==="draw").length'),1,'dealt once');
  {const x=await a.ops(),y=await k.ops();assert(x.every(t=>/^BUTTON/.test(t))&&y.every(t=>/^SPAN/.test(t)),x+' '+y);assert.deepEqual(x.map(t=>t.replace(/^\w+:/,'')),y.map(t=>t.replace(/^\w+:/,'')),'same order')}
  assert.equal(await a.textContent('#ans'),'');assert.equal(await a.ev('mayFlip()'),false);assert.equal(await k.ev('mayFlip()'),true);assert.match(await k.textContent('#wait'),/Dad is choosing/);await a.screenshot({path:O+'/H3.png'});await k.screenshot({path:O+'/H4.png'});

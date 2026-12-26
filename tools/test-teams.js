@@ -2,7 +2,7 @@
 const {chromium}=require('playwright'),http=require('http'),fs=require('fs'),ws=require('ws'),aedes=require('aedes')(),assert=require('assert');const {createWebSocketStream}=ws;
 const hs=http.createServer();new ws.Server({server:hs}).on('connection',c=>aedes.handle(createWebSocketStream(c)));hs.listen(9731);
 const T={html:'text/html',js:'text/javascript',json:'application/json',jpg:'image/jpeg',png:'image/png',webp:'image/webp',woff2:'font/woff2',mp3:'audio/mpeg'};
-http.createServer((q,r)=>{const f=q.url.split(/[?#]/)[0].replace(/^\/$/,'/index.html');try{let b=fs.readFileSync(__dirname+'/..'+f);if(f==='/index.html'){const n=String(b).replace("let seen='',","self.ev=s=>eval(s);let seen='',");assert(n.includes('self.ev='));b=n}r.setHeader('content-type',T[f.split('.').pop()]||'text/plain');r.end(b)}catch{r.statusCode=404;r.end()}}).listen(8730);
+http.createServer((q,r)=>{const f=q.url.split(/[?#]/)[0].replace(/^\/$/,'/index.html');try{let b=fs.readFileSync(__dirname+'/..'+f);if(f==='/index.html'){const n=String(b).replace('mc:1,mx:0','mc:0,mx:0').replace("let seen='',","self.ev=s=>eval(s);let seen='',");assert(n.includes('self.ev='));b=n}r.setHeader('content-type',T[f.split('.').pop()]||'text/plain');r.end(b)}catch{r.statusCode=404;r.end()}}).listen(8730);
 const O=process.env.SHOTS||'/tmp',W=ms=>new Promise(r=>setTimeout(r,ms));
 (async()=>{const b=await chromium.launch(),errs=[];
  const phone=async h=>{const p=await(await b.newContext({viewport:{width:390,height:h},hasTouch:true,isMobile:true,deviceScaleFactor:1.5})).newPage();p.on('pageerror',e=>errs.push(e.message));await p.route('**/relays.js',r=>r.fulfill({contentType:'text/javascript',body:"const RELAYS=['ws://localhost:9731'];"}));await p.goto('http://localhost:8730/');await p.waitForFunction(()=>!/Loading/.test(document.getElementById('msg').textContent));return p};
@@ -37,7 +37,7 @@ const O=process.env.SHOTS||'/tmp',W=ms=>new Promise(r=>setTimeout(r,ms));
  // Zoe reads along with Kai: the back of the card is theirs too, and both marking at once is still one answer
  assert.equal(await ev(z,'mayFlip()'),true);assert.notEqual(await z.textContent('#ans'),'');assert(await z.isVisible('#acts'));await W(300);await z.screenshot({path:O+'/T6.png'});
  await Promise.all([ev(z,"mark('right')"),ev(k,"mark('right')")]);await W(1500);for(const p of[a,k,m,z]){assert.equal(await ev(p,'live(S.g).length'),1);assert.equal(await ev(p,'pies(TID(0)).size'),1);assert.equal(await ev(p,'upNow()'),'c01000000000')}
- for(const p of[a,k,m])await p.waitForFunction(()=>/pie!/.test(document.getElementById('crown').textContent),null,{timeout:6000});assert.match(await m.textContent('#crown'),/You win the History pie/);assert.match(await k.textContent('#crown'),/Blue team wins/);await W(8000);
+ for(const p of[a,k,m,z])await p.click('#rgo');for(const p of[a,k,m])await p.waitForFunction(()=>/pie!/.test(document.getElementById('crown').textContent),null,{timeout:6000});assert.match(await m.textContent('#crown'),/You win the History pie/);assert.match(await k.textContent('#crown'),/Blue team wins/);await W(8000);
  // undo and mark again: one answer still counts
  await k.click('#undoHome');await W(500);await ev(k,"mark('wrong')");await W(900);for(const p of[a,z]){assert.equal(await ev(p,'live(S.g).length'),1);assert.equal(await ev(p,'upNow()'),'c01000000001')}for(const p of[a,k,m,z])await ev(p,'closeFx()');
  // the turn can be handed over, to a team; then a player changes sides and the pies stay with the colour

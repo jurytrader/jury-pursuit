@@ -103,7 +103,7 @@ hr{border:0;border-top:2px solid #5e1a2b;margin:22px 0}#wait{margin:0;min-height
 #undo{display:flex;align-items:center;gap:4px;padding:8px 14px 8px 8px}#card header button svg,#acts svg{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round}
 #acts{width:100%;display:grid;gap:10px;margin-top:2cqh}#acts button{min-height:54px;font-size:18px;position:relative;z-index:1}#reveal{display:flex;align-items:center;justify-content:center;gap:10px;background:transparent;color:var(--k);border:2px solid var(--k)}
 #marks{display:grid;grid-template-columns:1fr 1fr;gap:10px}#marks button{display:flex;align-items:center;justify-content:center;gap:10px}#right{background:var(--ivory);color:#2a0610}
-#undoHome{background:transparent;color:var(--ivory);border:2px solid var(--ivory);margin:-6px 0 18px}
+#undoHome{background:transparent;color:var(--ivory);border:2px solid var(--ivory)}#lately{display:flex;gap:10px;justify-content:center;margin:-6px 0 18px}#lately:not(:has(button:not([hidden]))){display:none}#seeLast{border:2px solid var(--ivory)}@media(max-width:400px){#lately button{padding-left:12px;padding-right:12px;font-size:16px}}
 #wrong{background:#2a0610;color:var(--ivory)}
 #note{margin:0;font-weight:700}
 @keyframes deal{from{transform:translateY(60px) rotate(3deg);opacity:0}}#deck.deal{animation:deal .3s ease-out}
@@ -115,7 +115,7 @@ h1{color:var(--gold);text-shadow:0 1px 0 #7a5a20,0 3px 5px #1a0a05}
 button{border-radius:9px;box-shadow:0 3px 0 #1d0c06,0 5px 8px #1a0a0588,inset 0 1px 0 #ffffff59;text-wrap:balance}
 button:active:not(:disabled){transform:translateY(3px);box-shadow:0 0 0 #1d0c06,inset 0 2px 4px #0005}
 #start,#act,.go,#dYes,#right,#ups button[aria-pressed=true],.seg button[aria-pressed=true]{background:var(--pap);color:var(--ink)}
-.seg button,#ups button,#who button,#tF button,#vX,#addBtn2,#af button,#reset,#leave,#joinBtn,#gameBtn,#gameRow button,#lastBtn,#dNo,#whoBtn,#undoHome,#toWheel,#undo,#skip,#take,#tmr{background:var(--btn);color:var(--ivory);border:1px solid var(--edge)}
+.seg button,#ups button,#who button,#tF button,#vX,#addBtn2,#af button,#reset,#leave,#joinBtn,#gameBtn,#gameRow button,#lastBtn,#dNo,#whoBtn,#undoHome,#seeLast,#toWheel,#undo,#skip,#take,#tmr{background:var(--btn);color:var(--ivory);border:1px solid var(--edge)}
 .seg button[aria-pressed=true],#ups button[aria-pressed=true]{border-color:#a88a54}
 #jf,#live,dialog{background:var(--pan);border:2px solid var(--gold);border-radius:12px;box-shadow:0 8px 18px #1a0a05aa}
 details{background:var(--foot)}input{border-radius:7px;box-shadow:inset 0 2px 5px #6b3f1f88}
@@ -288,7 +288,7 @@ details{background:var(--foot)}input{border-radius:7px;box-shadow:inset 0 2px 5p
 <svg id="wheel" viewBox="-260 -260 520 520" role="group" aria-label="Pick a category"></svg>
 <div id="cats" role="group" aria-label="Pick a category" hidden></div>
 <div id="ring" hidden><div id="cam"><div id="slab"><div id="under"></div><div class="side"></div><div id="top"><svg id="board" viewBox="-284 -284 568 568" role="group" aria-label="Game board"><g id="bg"></g><g id="tg"></g><g id="pit"></g><g id="tk"></g></svg><i id="gleam"></i></div><div id="dsh" hidden></div><div id="die" aria-hidden="true" hidden><span id="cube"></span></div></div></div><button id="zm">Zoom in</button><div id="orbit" aria-hidden="true" hidden></div><div id="crown" role="status" hidden></div></div><button id="act" hidden></button><button id="repick" hidden>New players joined. Pick who starts again</button>
-<button id="undoHome" hidden></button>
+<div id="lately"><button id="undoHome" hidden></button><button id="seeLast" hidden>Show last card</button></div>
 <details id="opts"><summary><b>Game options</b><small id="oS"></small></summary><div>
 <fieldset id="mdBox" hidden><legend>Where to play</legend><div class="seg" id="md"></div></fieldset>
 <fieldset id="lvBox"><legend>Question level</legend><div class="seg" id="lv"></div></fieldset>
@@ -377,10 +377,12 @@ const KEY='jury-pursuit-4',rid=()=>[...crypto.getRandomValues(new Uint8Array(6))
 // mode = dice or board, roll = {n:number,id} waiting for a move, land = category of the space just reached (6 = the middle, any category; -1 = none),
 // pos = {player:space}, pth = spaces of the last move, rd = round, one up each time the same players start again
 // log = what was on the table before each of the last moves (for Undo), skip = questions passed over lately (not asked, just rested)
-const fresh=()=>({lv:'regular',ep:0,used:{},cur:null,log:[],skip:[],n:0,by:'',pl:{},res:{},up:'',over:'',mode:'dice',roll:null,land:-1,pos:{},pth:[],rd:0,tm:0,ds:0,mc:0,mx:0,au:0,fx:null,lq:0,vt:null,ps:0,op:null,fv:null});
+const fresh=()=>({lv:'regular',ep:0,used:{},cur:null,log:[],skip:[],n:0,by:'',pl:{},res:{},up:'',over:'',mode:'dice',roll:null,land:-1,pos:{},pth:[],rd:0,tm:0,ds:0,mc:1,mx:0,au:0,fx:null,lq:0,vt:null,ps:0,op:null,fv:null});
 let S={art:'brown',name:'',code:'',pid:rid(),g:fresh()};
 try{S=Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch{}
-S.g={...fresh(),...S.g};for(const k in S.g.pl)S.g.pl[k]=[...S.g.pl[k],'',''].slice(0,6);
+S.g={...fresh(),mc:S.code?0:1,...S.g};
+// multiple choice is where everyone starts; a phone from before that was so moves over once, but never in the middle of a game
+const mcNow=()=>{if(!S.mcd){S.mcd=1;return fresh().mc}return S.g.mc||0};if(!S.code)S.g.mc=mcNow();for(const k in S.g.pl)S.g.pl[k]=[...S.g.pl[k],'',''].slice(0,6);
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
 let D=null;
 const cur=()=>S.g.cur;
@@ -679,10 +681,10 @@ const TUNES={classic:{...SND},arcade:{
  tick(t){tone(t,1760,.04,.1,'square')}}};
 const PIP=[[4],[0,8],[0,4,8],[0,2,6,8],[0,2,4,6,8],[0,2,3,5,6,8]],FACE=[[0,0],[0,90],[90,0],[-90,0],[0,-90],[0,180]];
 function cube(){$('cube').innerHTML=PIP.map((P,i)=>`<i style="transform:rotateX(${FACE[i][0]}deg) rotateY(${FACE[i][1]}deg) translateZ(29px)"><svg viewBox="0 0 100 100">${P.map(q=>`<circle cx="${24+q%3*26}" cy="${24+(q/3|0)*26}" r="9.5"/>`).join('')}</svg></i><i class="in" style="transform:rotateX(${FACE[i][0]}deg) rotateY(${FACE[i][1]}deg) translateZ(27.5px)"></i>`).join('')}
-// where the die bounces, worked out from the roll itself so every phone sees the same throw: in from the near side, off three edges, then to rest
+// where the die bounces, worked out from the roll itself so every phone sees the same throw: in from the near side, off three edges, then rolling on until it stops, anywhere on the board
 function flight(id){
- const n=i=>parseInt(id.slice(i,i+2),16)/255,dir=n(0)<.5?-1:1,j=(i,a)=>(n(i)-.5)*a;
- const P=[[62,64],[24+j(2,16),14+j(4,14)],[-41,-14+j(6,30)],[-6+j(8,34),-41],[40,-4+j(10,30)],[12+j(3,20),28+j(5,14)],[-15+j(7,14),6+j(9,12)],[-4,-5],[0,0]].map(([x,y])=>[x*dir,y]),H=[95,120,78,88,64,42,20,6];
+ const n=i=>parseInt(id.slice(i,i+2),16)/255,dir=n(0)<.5?-1:1,j=(i,a)=>(n(i)-.5)*a,A=[40,-4+j(10,30)],E=[-37+n(5)*64,j(9,74)],on=u=>[A[0]+(E[0]-A[0])*u,A[1]+(E[1]-A[1])*u];
+ const P=[[62,64],[24+j(2,16),14+j(4,14)],[-41,-14+j(6,30)],[-6+j(8,34),-41],A,on(.46),on(.77),on(.94),E].map(([x,y])=>[x*dir,y]),H=[95,120,78,88,64,42,20,6];
  const T=H.map((z,i)=>.15+Math.sqrt(z)*.027+(i<5?.06:0)),all=T.reduce((a,b)=>a+b),path=[],hits=[];let t=0;
  H.forEach((z,i)=>{const [a,b]=[P[i],P[i+1]],m=8;for(let k=i?1:0;k<=m;k++){const u=k/m,g=(t+T[i]*u)/all;path.push({t:Math.min(1,g),x:a[0]+(b[0]-a[0])*u,y:a[1]+(b[1]-a[1])*u,z:4*z*u*(1-u)+(i?0:60*(1-u)),r:Math.max(0,1-g/.93)**1.5})}t+=T[i];hits.push(t)});
  path.at(-1).t=1;return{path,hits,ms:all*1000,dir};
@@ -692,10 +694,11 @@ const calmly=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
 const hush=ms=>{still=Math.max(still,Date.now()+ms);clearTimeout(wake);wake=setTimeout(()=>{still=0;status()},still-Date.now()+30)};
 function throwDie(){
  const q=S.g.roll,old=rolled;rolled=q?q.id:'';if(!q||q.id===old)return;if(old===null)return;
- const [x,y]=FACE[q.n-1],spin=parseInt(q.id.slice(0,2),16)/255*70-35,to=(m,n,z=spin)=>`rotateZ(${z}deg) rotateX(${-x+m*360}deg) rotateY(${-y+n*360}deg)`,c=$('cube'),d=$('die'),s=$('dsh');d.hidden=s.hidden=false;c.style.transform=to(0,0);
+ const [x,y]=FACE[q.n-1],spin=parseInt(q.id.slice(0,2),16)/255*360-180,to=(m,n,z=spin)=>`rotateZ(${z}deg) rotateX(${-x+m*360}deg) rotateY(${-y+n*360}deg)`,c=$('cube'),d=$('die'),s=$('dsh');d.hidden=s.hidden=false;c.style.transform=to(0,0);
  const F=flight(q.id),ds=S.g.ds||0,calm=calmly()||ds===2;if(ds===1){F.ms*=.38;F.hits=F.hits.map(h=>h*.38)}play(t=>SND.dice(t,calm?[.05]:F.hits));cancelAnimationFrame(gl);if(Z>1)zoom(1);
+ const w=$('slab').clientWidth/100,end=F.path.at(-1);d.style.transform=`translate3d(${end.x*w}px,${end.y*w}px,30px)`;s.style.transform=`translate3d(${end.x*w}px,${end.y*w}px,1px)`;
  if(!calm){
-  const w=$('slab').clientWidth/100,o={duration:F.ms,easing:'linear',fill:'backwards'},K=f=>F.path.map(p=>({...f(p),offset:p.t}));
+  const o={duration:F.ms,easing:'linear',fill:'backwards'},K=f=>F.path.map(p=>({...f(p),offset:p.t}));
   d.animate(K(p=>({transform:`translate3d(${p.x*w}px,${p.y*w}px,${30+p.z}px)`})),o);
   s.animate(K(p=>({transform:`translate3d(${p.x*w+p.z*.12}px,${p.y*w+p.z*.1}px,1px) scale(${1+p.z/260})`,opacity:.65-p.z/330})),o);
   c.animate(K(p=>({transform:`rotateZ(${spin+p.r*300*F.dir}deg) rotateX(${-x+p.r*1260}deg) rotateY(${-y+p.r*900*F.dir}deg)`})),o);
@@ -739,7 +742,7 @@ const soloOp=()=>{const o={id:rid(),w:my(),l:[my()],rd:S.g.rd||0};opSeen=o.id;re
 function playSolo(){
  const s=S.saved?.[SOLO];if(s&&!winner(s.g))return resume(SOLO);
  if(s)delete S.saved[SOLO];ended='';const t=TID(0),now=Date.now();S.code=SOLO;S.joining=false;seenPos={};called='';
- S.g={...fresh(),used:S.g.used,lv:S.g.lv,tm:S.g.tm||0,ds:S.g.ds||0,mc:S.g.mc||0,n:1,by:S.pid,up:t,pl:{[S.pid]:[S.name,now,1,0,t,''],[t]:['',now,1,1,'',S.name||'You']}};S.g.op=soloOp();
+ S.g={...fresh(),used:S.g.used,lv:S.g.lv,tm:S.g.tm||0,ds:S.g.ds||0,mc:mcNow(),n:1,by:S.pid,up:t,pl:{[S.pid]:[S.name,now,1,0,t,''],[t]:['',now,1,1,'',S.name||'You']}};S.g.op=soloOp();
  awake();save();here(SOLO);show();setup();scrollTo(0,0);focusBoard();
 }
 // the score to beat: fewest questions to win, one for each level
@@ -864,7 +867,7 @@ function crown(){
  if(scene||!veil)return;if($('home').hidden||document.hidden){curtsy();status();return}
  const w=veil,v=at(w.k),c=C[w.c],p=scene={t:[],a:[]},after=(ms,f)=>p.t.push(setTimeout(()=>{if(scene===p)f()},ms)),wait=Z>1?330:0;if(wait)zoom(1);
  const R=$('ring').getBoundingClientRect();if(R.top<0||R.bottom>innerHeight)$('ring').scrollIntoView({block:'center',behavior:'smooth'});
- hush(6100+wait);
+ hush(6100+wait);status(); // nothing to press until the scene is over
  after(wait,()=>{
   const E=s=>s.replace(/[&<>"]/g,q=>'&#'+q.charCodeAt(0)+';'),A=(e,F,o)=>{const a=e.animate(F,{fill:'both',easing:'ease-in-out',...o});p.a.push(a);return a},B=$('crown'),ring=$('ring').getBoundingClientRect(),q=$('bg').querySelector(`[data-s="${v}"]`).getBoundingClientRect(),X=q.x+q.width/2-ring.x,Y=q.y+q.height/2-ring.y;
   // the trapdoors, cut from the space itself
@@ -949,7 +952,7 @@ function enlist(k,name,gone=0){const p=S.g.pl[k];if(p&&p[0]===name&&p[3]===gone)
 let ended='',parked=false;
 function quit(msg,look,kept){
  bank();disconnect();parked=kept?alone()?'solo':true:false;ended=parked==='solo'?'Your solo game is saved.':msg;if(!kept){if(S.saved)delete S.saved[S.code];if(Object.values(S.g.res).some(r=>!r[4]))S.last={pl:S.g.pl,res:S.g.res,rd:S.g.rd,at:Date.now()};else look=false}
- S.code='';S.joining=false;S.g={...fresh(),used:S.g.used,lv:S.g.lv,tm:S.g.tm||0,ds:S.g.ds||0,mc:S.g.mc||0};seenPos={};save();here('')
+ S.code='';S.joining=false;S.g={...fresh(),used:S.g.used,lv:S.g.lv,tm:S.g.tm||0,ds:S.g.ds||0,mc:mcNow()};seenPos={};save();here('')
  for(const d of document.querySelectorAll('dialog[open]'))d.close();afterFx=null;$('stats').hidden=true;if($('card').hidden)$('home').hidden=false;show();setup();if(look)openStats(S.last,msg);else if(kept)scrollTo(0,0);
 }
 /* ---- saved games: each phone keeps its own copy, so a game can be picked up again days later from any of them ---- */
@@ -1050,7 +1053,7 @@ function join(code,keep){
  ended='';
  if(S.code)park('Game saved.');ended='';
  if(!keep&&S.saved?.[code]){S.name=nm($('me1').value)||S.name;resume(code);return}
- S.code=code;S.joining=!keep;ownNew=keep?code:'';S.g={...fresh(),used:S.g.used,mode:S.mode||'dice',tm:S.g.tm||0,ds:S.g.ds||0,mc:S.g.mc||0,...(keep?{lv:S.g.lv,n:1,by:S.pid}:{})};
+ S.code=code;S.joining=!keep;ownNew=keep?code:'';S.g={...fresh(),used:S.g.used,mode:S.mode||'dice',tm:S.g.tm||0,ds:S.g.ds||0,mc:mcNow(),...(keep?{lv:S.g.lv,n:1,by:S.pid}:{})};
  S.name=nm($('me1').value)||S.name;S.g.pl={[S.pid]:[S.name,Date.now(),1,0,'','']};save();here(code)
  show();setup();connect();
 }
@@ -1095,10 +1098,10 @@ if($('td').open)teamBox();else if(D&&LIVE&&unseated()&&!$('dlg').open)teams(S.pi
  const T=P.length>1?(me?'Your turn to answer. Someone else taps the colour you land on.':`${who(U)} answers. Anyone else taps the colour they land on.`):'';
  if(!$('stats').hidden&&!stFixed)drawStats(S.g);
  const last=(S.g.log||[]).at(-1),L=last&&last.did;
- $('undoHome').hidden=!L;if(L)$('undoHome').textContent='Undo “'+UNDO[L]+'”';
+ $('undoHome').hidden=!L;if(L)$('undoHome').textContent='Undo “'+UNDO[L]+'”';$('seeLast').hidden=!lastRow()||spin||!!veil||!!opening||!begun();
  const lr=L==='right'||L==='wrong'?S.g.res[last.r]:null,won=lr&&L==='right'&&lr[6]===1,newPie=won&&live(S.g).filter(x=>x[0]===lr[0]&&x[1]===lr[1]&&x[2]&&x[6]===1).length===1;
  if(D&&DG&&(!on||net.synced))$('msg').textContent=(on||alone()?'':'Not connected to the other phones. ')+(opening?opening.msg:veil?`Right! ${veil.k===my()?'You win':who(veil.k)+' wins'} the ${C[veil.c].n} pie!`:shut?(people().length>1?`${people().length} players are in${P.length>1?`, on ${P.length} teams`:', all on one team'}. Open the board when everyone has joined.`:'Open the board once everyone has joined.'):W?alone()?`You won in ${qs(S.g)} questions!`:`${who(W)}${W!==my()?'':members(W).length>1?' (your team)':' (you)'} won the game!`
-  :Q?(spin?`${n} is rolling…`:mine?`${me?'You':n} rolled a ${Q.n}. Tap a glowing space.`:`${n} rolled a ${Q.n} and is choosing where to go.`)
+  :Q?(spin?`${me?'You are':n+' is'} rolling…`:mine?`${me?'You':n} rolled a ${Q.n}. Tap a glowing space.`:`${n} rolled a ${Q.n} and is choosing where to go.`)
   :spin?`${n} is moving…`
   :Z===6?(alone()?F?'You are in the middle with all six pies. The game picks the category.':'You are in the middle. Pick any category.':F?finalSay(U,me,n):hold?'You are in the middle. Call out any category and someone else taps it.':`${n} is in the middle and can choose any category.`)
   :Z>=0?`${me?'You':n} landed on ${C[Z].n}${isHQ(at(U))&&!pies(U).has(Z)?', for the pie':''}.${hold?' Someone else reads the question.':''}`
@@ -1190,16 +1193,21 @@ const PROPS=[()=>[[-7,3,-90],[72,-1,120],[4,76,40]].map(([x,y,f],i)=>`<svg class
  ()=>{const T=(y,d)=>[0,1,2,3,4,5].map(i=>`<rect x="${14+i*17}" y="${y}" width="15" height="${d}" rx="4" fill="#fffaf0" stroke="#2b160d" stroke-width="2"/>`).join('');return `<svg class="teeth" style="left:0;bottom:1%;width:120px" viewBox="0 0 130 110"><g class="bob"><path d="M8 48C6 14 40 8 65 8S124 14 122 48Z" fill="#c22a35" stroke="#2b160d" stroke-width="4"/>${T(38,19)}<g class="jaw"><path d="M8 66H122C122 88 96 92 65 92S8 88 8 66Z" fill="#c22a35" stroke="#2b160d" stroke-width="4"/>${T(58,17)}</g><path d="M30 104H54M76 104H100" stroke="#edb931" stroke-width="11" stroke-linecap="round"/><path d="M122 44L128 38V54Z" fill="#d3aa55" stroke="#2b160d" stroke-width="3"/></g></svg>`}];
 // no jokes over questions about real suffering
 const GRIM=/\b(kill|murder|massacre|genocid|holocaust|assassin|suicid|slave|apartheid|terror|bomb|shooting|shot dead|crash|disaster|famine|victim|cancer|aids|died|dead|deadli|deadly|death|earthquake|tsunami|hostage|refugee|stolen generations|residential school|abus|rape|lynch|war crime|nazi|concentration camp|plague|epidemic|pandemic|overdose|thalidomide)/i;
-let fxN=S.g.n,fxSeen=S.g.fx?.id||'',mineFx='',fxTimer=0,afterFx=null;
+const lastRow=()=>{const f=S.g.fx;return f&&D?.[C[f.i].id].get(f.j)};
+let fxN=S.g.n,fxSeen=S.g.fx?.id||'',mineFx='',afterFx=null; // the verdict stays up on each phone until that phone carries on, whatever the others do meanwhile
 function verdict(){
  const f=S.g.fx,joined=!fxN&&S.g.n>1;fxN=S.g.n;if(joined&&f)fxSeen=f.id; // just joined: the last verdict is old news
- if(!f){fxSeen='';closeFx();return}if(f.id===fxSeen)return;fxSeen=f.id;const row=D?.[C[f.i].id].get(f.j);if(!row)return;
- const c=C[f.i],n=alone()?S.name||'friend':f.who?who(f.who):S.name||'friend',L=f.ok?CHEERS:JABS,grim=!f.ok&&GRIM.test(row[0]+' '+row[1]),R=$('res');
- $('rc').style.setProperty('--c',c.c);$('rq').textContent=row[0];$('ra').textContent=row[1];$('ra').style.fontSize=row[1].length>38?'23px':'';tell('rw',f.j);{const m=f.pk>0&&MC[f.j]?.[f.pk-1];$('rs').hidden=!m;$('rs').textContent=m?`${!f.who||alone()||f.who===my()?'You':who(f.who)} said ${m}`:''}$('stamp').textContent=f.ok?'Right!':'Wrong!';$('stamp').className=f.ok?'ok':'';
- $('jab').textContent=(grim?'Not this time, {n}.':L[f.k%L.length]).replaceAll('{n}',n);$('rundo').hidden=mineFx!==f.id;
- R.hidden=false;R.className='';void R.offsetWidth;R.className=f.ok?'in':'in no';$('prop').innerHTML=f.ok||grim?'':PROPS[Math.floor(f.k/L.length)%3]();$('ra').focus({preventScroll:true});
+ if(!f){fxSeen='';closeFx();return}if(f.id===fxSeen)return;fxSeen=f.id;if(!lastRow())return;fillFx(f,mineFx===f.id);
+ const R=$('res'),grim=!f.ok&&GRIM.test($('rq').textContent+' '+$('ra').textContent),L=f.ok?CHEERS:JABS;R.hidden=false;R.className='';void R.offsetWidth;R.className=f.ok?'in':'in no';$('prop').innerHTML=f.ok||grim?'':PROPS[Math.floor(f.k/L.length)%3]();$('ra').focus({preventScroll:true});
  play(t=>{SND.thud(t);f.ok?SND.right(t+.6):SND.wrong(t+.5)});
- clearTimeout(fxTimer);fxTimer=setTimeout(closeFx,N[f.j]?(veil||winner()?5200:f.ok?9500:11500):veil||winner()?2700:f.ok?6000:9000);
+}
+// the last verdict once more, for whoever closed it too soon: just the card, without the noise
+$('seeLast').onclick=()=>{const f=S.g.fx;if(!lastRow())return;fillFx(f,false);const R=$('res');R.hidden=false;R.className='';$('prop').innerHTML='';$('ra').focus({preventScroll:true});trail()};
+function fillFx(f,mine){
+ const row=lastRow();
+ const c=C[f.i],n=alone()?S.name||'friend':f.who?who(f.who):S.name||'friend',L=f.ok?CHEERS:JABS,grim=!f.ok&&GRIM.test(row[0]+' '+row[1]);
+ $('rc').style.setProperty('--c',c.c);$('rq').textContent=row[0];$('ra').textContent=row[1];$('ra').style.fontSize=row[1].length>38?'23px':'';tell('rw',f.j);{const m=f.pk>0&&MC[f.j]?.[f.pk-1];$('rs').hidden=!m;$('rs').textContent=m?`${!f.who||alone()||f.who===my()?'You':who(f.who)} said ${m}`:''}$('stamp').textContent=f.ok?'Right!':'Wrong!';$('stamp').className=f.ok?'ok':'';
+ $('jab').textContent=(grim?'Not this time, {n}.':L[f.k%L.length]).replaceAll('{n}',n).replace(/^./u,x=>x.toUpperCase());$('rundo').hidden=!mine;
 }
 // why the answer is the answer; the game plays on without it if the notes have not arrived
 function tell(id,j){const t=N[j]||'',e=$(id);e.textContent=t;e.hidden=!t}
@@ -1207,12 +1215,12 @@ function tell(id,j){const t=N[j]||'',e=$(id);e.textContent=t;e.hidden=!t}
 function snug(){const B=$('ans').parentNode;let z=1;for(;;){B.style.setProperty('--z',z);const L=[...B.children].filter(e=>e.offsetHeight&&e.tagName!=='I'),l=L.at(-1);if(z<.66||!l||(L[0].offsetTop>=8&&l.offsetTop+l.offsetHeight<=B.clientHeight-8))return;z-=.06}}
 // the question and its four choices step down together the same way
 function snugQ(){const B=$('q').parentNode;let z=1;for(;;){B.style.setProperty('--y',z);if($('mc').hidden||z<.6)return;const l=$('mc');if($('q').offsetTop>=9&&l.offsetTop+l.offsetHeight<=B.clientHeight-9)return;z-=.05}}
-function closeFx(){clearTimeout(fxTimer);if(!$('res').hidden){$('res').hidden=true;$('prop').innerHTML='';callNow?.();if(veil)crown()}const a=afterFx;afterFx=null;if(a)a()}
-$('rgo').onclick=closeFx;$('rundo').onclick=()=>{afterFx=null;closeFx();undo()};$('res').onclick=e=>{if(e.target===$('res'))closeFx()};$('res').onkeydown=e=>{if(e.key==='Escape')closeFx()};
+function closeFx(){if(!$('res').hidden){$('res').hidden=true;$('prop').innerHTML='';callNow?.();if(veil)crown()}const a=afterFx;afterFx=null;if(a)a()}
+$('rgo').onclick=closeFx;$('rundo').onclick=()=>{afterFx=null;closeFx();undo()};$('res').onkeydown=e=>{if(e.key==='Escape')closeFx()};
 let seen='',cheered=winner();
 function show(){
  pieWatch();count();level();status();const q=cur(),w=S.code?winner():'';
- verdict();if(q||S.g.roll)closeFx();callTurn();if(veil&&$('res').hidden)crown();
+ verdict();if(q||S.g.roll||S.g.land>=0)$('rundo').hidden=true;callTurn();if(veil&&$('res').hidden)crown();
  if(w!==cheered){cheered=w;unglory();if(w){$('card').hidden=true;$('home').hidden=false;const go=()=>{if(winner())glory()};if($('res').hidden)go();else afterFx=go;return}if(!$('stats').hidden&&!stFixed){$('stats').hidden=true;$('home').hidden=false}}
  if(!q||!D||!D[C[q.i].id].get(q.j)){if(!$('card').hidden){$('card').hidden=true;$('home').hidden=false;scrollTo(0,0)}seen='';return}
  $('stats').hidden=true;const c=C[q.i],r=D[c.id].get(q.j),s=$('card').style,mine=ours(q);
@@ -1229,7 +1237,7 @@ function show(){
  $('note').hidden=!q.again;sand();
  $('home').hidden=true;$('card').hidden=false;$('flip').tabIndex=0;
 const k=q.i+':'+q.j+':'+S.g.ep,fresh=k!==seen;
- if(fresh){seen=k;dealtAt=Date.now();turnTo(0,false);const d=$('deck');d.classList.remove('deal');void d.offsetWidth;d.classList.add('deal');$('q').focus({preventScroll:true})}
+ if(fresh){seen=k;dealtAt=Date.now();turnTo(0,false);const d=$('deck');d.classList.remove('deal');void d.offsetWidth;d.classList.add('deal');if($('res').hidden)$('q').focus({preventScroll:true})}
  // the answer is on the back only for those allowed to turn the card
  $('ans').classList.toggle('sm',(q.open||mine)&&r[1].length>38);if(q.open||mine)$('ans').textContent=r[1];else $('ans').textContent='';
  tell('why',q.open||mine?q.j:'');snug();snugQ();
@@ -1306,7 +1314,7 @@ function count(){
  $('count').textContent=n?`${n.toLocaleString()} question${n>1?'s':''} asked so far, over all games. They stay out of new games too, until you put them back.`:'No questions asked yet.';
  $('reset').hidden=!n;sure=false;$('reset').textContent='Put all used questions back';
 }
-const level=()=>{seg('ma',['classic','multiple choice'],S.g.mc?'multiple choice':'classic',v=>{v=v==='classic'?0:1;if(v!==(S.g.mc||0)){S.g.mc=v;S.g.n++;S.g.by=S.pid;sendG();show()}});seg('ds',['normal','fast','instant'],['normal','fast','instant'][S.g.ds||0],v=>{v=['normal','fast','instant'].indexOf(v);if(v!==(S.g.ds||0)){S.g.ds=v;S.g.n++;S.g.by=S.pid;sendG()}});seg('tm',['0','30','60','90'],S.g.tm||0,v=>{v=+v;if(v!==S.g.tm){S.g.tm=v;S.g.n++;S.g.by=S.pid;sendG()}});seg('lv',['regular','easier'],S.g.lv,propose);};
+const level=()=>{seg('ma',['classic','multiple choice'],S.g.mc?'multiple choice':'classic',v=>{v=v==='classic'?0:1;S.mcd=1;if(v!==(S.g.mc||0)){S.g.mc=v;S.g.n++;S.g.by=S.pid;sendG();show()}});seg('ds',['normal','fast','instant'],['normal','fast','instant'][S.g.ds||0],v=>{v=['normal','fast','instant'].indexOf(v);if(v!==(S.g.ds||0)){S.g.ds=v;S.g.n++;S.g.by=S.pid;sendG()}});seg('tm',['0','30','60','90'],S.g.tm||0,v=>{v=+v;if(v!==S.g.tm){S.g.tm=v;S.g.n++;S.g.by=S.pid;sendG()}});seg('lv',['regular','easier'],S.g.lv,propose);};
 function setup(){
  level();
  seg('snd',['on','off'],S.sound===false?'off':'on',v=>{S.sound=v==='on';wakeSound();if(S.sound)setTimeout(()=>play(SND.right),120)});
@@ -1389,7 +1397,7 @@ async function load(){
  }catch{$('msg').innerHTML='The questions did not load. Check your connection. <button id="retry">Try again</button>';$('retry').onclick=()=>{$('msg').textContent='Loading the questions…';load()}}
 }
 /* ---- as an app: install, open offline, and offer new versions (an installed app has no refresh button) ---- */
-const VERSION='46872a4ef8',APP=matchMedia('(display-mode:standalone)').matches||navigator.standalone===true;
+const VERSION='69b942259d',APP=matchMedia('(display-mode:standalone)').matches||navigator.standalone===true;
 let offer=null;
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();offer=e;status()});
 addEventListener('appinstalled',()=>{offer=null;installed=true;status()});

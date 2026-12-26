@@ -1,7 +1,7 @@
 // solo: one tap to a board, no relay, kept on leaving, whole games to the win, best score
 const {chromium}=require('playwright'),http=require('http'),fs=require('fs'),assert=require('assert');
 const T={html:'text/html',js:'text/javascript',json:'application/json',jpg:'image/jpeg',png:'image/png',webp:'image/webp',woff2:'font/woff2',mp3:'audio/mpeg'};
-http.createServer((q,r)=>{const f=q.url.split(/[?#]/)[0].replace(/^\/$/,'/index.html');try{let b=fs.readFileSync(__dirname+'/..'+f);if(f==='/index.html'){const n=String(b).replace("let seen='',","self.ev=s=>eval(s);let seen='',");assert(n.length>b.length-9999&&n.includes('self.ev='));b=n}r.setHeader('content-type',T[f.split('.').pop()]||'application/octet-stream');r.end(b)}catch{r.statusCode=404;r.end()}}).listen(8770);
+http.createServer((q,r)=>{const f=q.url.split(/[?#]/)[0].replace(/^\/$/,'/index.html');try{let b=fs.readFileSync(__dirname+'/..'+f);if(f==='/index.html'){const n=String(b).replace('mc:1,mx:0','mc:0,mx:0').replace("let seen='',","self.ev=s=>eval(s);let seen='',");assert(n.length>b.length-9999&&n.includes('self.ev='));b=n}r.setHeader('content-type',T[f.split('.').pop()]||'application/octet-stream');r.end(b)}catch{r.statusCode=404;r.end()}}).listen(8770);
 const O=process.env.SHOTS||'/tmp',W=ms=>new Promise(r=>setTimeout(r,ms));
 (async()=>{const b=await chromium.launch(),errs=[];
  const phone=async(name,o={})=>{const c=await b.newContext({viewport:{width:390,height:780},hasTouch:true,isMobile:true,deviceScaleFactor:1.5,...o}),p=await c.newPage();p.sockets=0;p.on('websocket',()=>p.sockets++);p.on('pageerror',e=>errs.push(e.message));p.setDefaultTimeout(9000);

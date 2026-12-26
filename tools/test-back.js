@@ -30,7 +30,7 @@ const O=process.env.SHOTS||'/tmp',W=ms=>new Promise(r=>setTimeout(r,ms));
  await a.click('#zm');await W(500);await a.click('#addBtn');await W(200);const n=await ev(k,'S.g.n');await back(a);assert(!await open(a,'#inv'));assert(await ev(a,'Z>1'));await back(a);assert.equal(await ev(a,'Z'),1);
  await k.click('#act');await k.waitForSelector('#card:not([hidden])');await W(500);await k.click('#flip',{position:{x:200,y:60}});await W(500);assert(await ev(k,'onBack()'));await back(k);assert(!await ev(k,'onBack()'));assert(await k.isVisible('#card'));assert(await a.isVisible('#card'),'the question stays up for the others');
  await back(k);await home(k);assert(await a.isVisible('#card'));assert(await a.isVisible('#take'));assert.equal(await ev(a,'cur().i'),2);
- await k.click('#saved [data-c]');await W(2300);assert(await k.isVisible('#card'),'straight back to the question');await ev(k,"mark('right')");await W(900);assert(await a.isVisible('#res'));await back(a);assert(await a.isHidden('#res'));assert.equal(await ev(a,'S.code'),code);
+ await k.click('#saved [data-c]');await W(2300);assert(await k.isVisible('#card'),'straight back to the question');await ev(k,"mark('right')");await W(900);assert(await a.isVisible('#res'));await back(a);assert(await a.isHidden('#res'));assert.equal(await ev(a,'S.code'),code);await k.click('#rgo');
  // stats, then out; a reload in between does not lose the way
  await W(8500);await a.click('#statsBtn');await W(200);await back(a);assert(await a.isHidden('#stats')&&await a.isVisible('#home'));await a.reload();await W(2500);assert.equal(await ev(a,'S.code'),code);await back(a);await home(a);
  // a reload that lands on an old step of a game this phone has left does not walk back into it; a fresh link to the same game does

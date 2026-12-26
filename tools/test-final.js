@@ -24,6 +24,7 @@ const O=process.env.SHOTS||'/tmp',W=ms=>new Promise(r=>setTimeout(r,ms));
  const answer=async w=>{const r=await ev(k,'cur().pid===S.pid')?k:m;await r.click('#flip',{position:{x:300,y:60}});await W(500);await r.click('#'+w)};
  await answer('wrong');await W(4200);assert.equal(await ev(a,'winner()'),'');for(const p of P)await ev(p,'closeFx()');await middle(6);await W(500);await ev(a,'still=0;move(0)');await W(3400);assert.equal(await ev(k,'Object.keys(S.g.fv.v).length'),0);
  for(const p of[k,m])await p.click('#cats button[data-i="5"]');await a.waitForFunction(()=>!document.getElementById('card').hidden,null,{timeout:6000});await W(500);await ev(a,'said.length=0');await answer('right');
+ await W(900);for(const p of P){assert(await p.isHidden('#glory'),'the last answer comes first');await p.click('#rgo')}
  for(const p of P)await p.waitForSelector('#glory:not([hidden])',{timeout:6000});await W(1500);await a.screenshot({path:O+'/G1.png'});await W(2700);await a.screenshot({path:O+'/G2.png'});await m.screenshot({path:O+'/G3.png'});await W(1500);await a.screenshot({path:O+'/G4.png'});
  assert.match(await a.textContent('#gT'),/You win/);assert.match(await k.textContent('#gT'),/Dad wins/);assert.deepEqual(await ev(a,'said'),['champ']);assert(!(await ev(k,'said')).includes('champ'));
  for(const p of P){const r=await p.evaluate(()=>{const f=s=>document.querySelector(s).getBoundingClientRect(),b=f('#glory button'),t=f('#glory p');return[t.bottom<=b.top,b.bottom<=innerHeight,f('#glory h2').bottom<=t.top+4]});assert.deepEqual(r,[true,true,true])}
