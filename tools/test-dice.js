@@ -36,7 +36,7 @@ const site=http.createServer((q,r)=>{const f=q.url.split(/[?#]/)[0].replace(/^\/
   assert(!await vis(p,'#act'),'the answerer does not open the question');
   if(shots++===3)await o.screenshot({path:'/tmp/d3ask.png'});
   const fin=v===0&&pie[who].size===6;
-  if(s.land===6){if(fin)await o.screenshot({path:'/tmp/d4final.png'});await o.click('#cats button:nth-child(3)')}else await o.click('#act');
+  if(s.land===6){if(fin)await o.screenshot({path:'/tmp/d4final.png'});await o.click('#cats button:nth-child(3)')}
   await o.waitForSelector('#card:not([hidden])');if(fin)assert.match(await txt(o,'#name'),/For the win/);
   await o.click('#flip',{position:{x:200,y:50}});await o.waitForSelector('#right',{state:'visible'});const c=(await g(o)).cur.i,ok=Math.random()<.96||fin;await W(60);await o.click(ok?'#right':'#wrong');
   if(ok&&v>30&&(v-31)%7===0)pie[who].add(c);

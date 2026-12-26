@@ -21,3 +21,5 @@ There are six fixed teams, one per colour; every player picks one and a team sha
 Skins: each has an entry in `SKINS` (colours and pictures), one in `TUNES` (sounds) and a block of CSS under `[data-skin=…]`. A skin belongs to one phone. The Arcade skin's fonts, VT323 and Press Start 2P, are under the SIL Open Font License.
 
 Solo is the same board game with one seat, kept under the code `SOLO`: it never goes online, saves itself on leaving, and remembers the fewest questions to win. `tools/test-solo.js` plays whole solo games.
+
+Multiple choice is a switch for the whole game (`S.g.mc`). `tools/choices` holds three wrong answers per question and, where the usual answer is long, a short form of the right one; `build.py` turns them into `choices.json`. The order comes from the deal, so every phone shows the same one. `tools/test-choice.js` covers it and the card that opens by itself after a move; `tools/test-fit.js` checks that every question fits every size of phone.

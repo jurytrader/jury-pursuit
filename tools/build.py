@@ -34,3 +34,11 @@ for c in 'geography entertainment history arts science sports'.split():
 K=[x[4] if len(x)>4 else b36(qid(x[1])) for x in P]
 no=[x[1] for x,i in zip(P,K) if i not in N];assert not no,('no note for',len(no),no[:5])
 open('../notes.json','w',encoding='utf8').write('{\n'+',\n'.join(json.dumps(i)+':'+json.dumps(N[i],ensure_ascii=False) for i in K)+'\n}\n');print('notes',len(K))
+
+# three wrong answers per question for the multiple choice mode: choices/<category>.tsv, id TAB wrong TAB wrong TAB wrong [TAB short form of the right one]
+W={}
+for c in 'geography entertainment history arts science sports'.split():
+    for l in open(f'choices/{c}.tsv',encoding='utf8'):
+        if l.strip(): i,*t=l.rstrip('\n').split('\t');assert i not in W and len(t) in(3,4) and all(t),l;W[i]=t
+no=[x[1] for x,i in zip(P,K) if i not in W];assert not no,('no choices for',len(no),no[:5])
+open('../choices.json','w',encoding='utf8').write('{\n'+',\n'.join(json.dumps(i)+':'+json.dumps(W[i],ensure_ascii=False,separators=(',',':')) for i in K)+'\n}\n');print('choices',len(K))

@@ -17,6 +17,7 @@ const O=process.env.SHOTS||'/tmp',W=ms=>new Promise(r=>setTimeout(r,ms));
   if(s.roll){await p.ev("(()=>{const need=v=>full(my())?v===0:isHQ(v)&&!pies(my()).has(SP[v].c),D=new Map,q=[...NB.keys()].filter(need);q.forEach(v=>D.set(v,0));for(const v of q)for(const w of NB[v])if(!D.has(w)){D.set(w,D.get(v)+1);q.push(w)}const g=[...$('tg').querySelectorAll('g[data-v]')].sort((x,y)=>D.get(+x.dataset.v)-D.get(+y.dataset.v))[0];if(g){const b=g.getBoundingClientRect();g.dispatchEvent(new MouseEvent('click',{bubbles:true,clientX:b.x+b.width/2,clientY:b.y+b.height/2}))}})()")}
   else if(s.act)await p.evaluate(()=>document.getElementById('act').click());
   else if(s.cats){assert(!s.full,'the game, not the player, picks the last category');await p.evaluate(()=>document.querySelector('#cats button').click())}
+  else if(await p.ev('!!autoT'))await p.ev('clearTimeout(autoT);autoT=0;draw(S.g.land<6?S.g.land:anyCat())');
   await W(5)}throw Error('no win in 2500 steps: '+await p.txt('#msg'))};
 
  // one tap from the front page, nameless, and offline
@@ -24,7 +25,7 @@ const O=process.env.SHOTS||'/tmp',W=ms=>new Promise(r=>setTimeout(r,ms));
  for(const s of['#gameBtn','#addBtn','#teamBtn2','#live','#td','#fold'])assert(!await a.locator(s).count()||await a.isHidden(s),s+' has no place in solo');
  assert.match(await a.txt('#msg'),/^Collect six pies/);assert(!/connect/i.test(await a.innerText('body')));assert.equal(new URL(a.url()).hash,'');await W(600);await a.screenshot({path:O+'/S2.png'});
  await a.click('#act');await a.waitForFunction(()=>document.querySelector('#tg g[data-v]')&&self.ev('Date.now()>=still'));{const q=await a.locator('#tg g[data-v]').first().boundingBox();await a.touchscreen.tap(q.x+q.width/2,q.y+q.height/2)}await W(300);assert.notEqual(await a.ev('at(my())'),0,'moved');await a.context().setOffline(false);
- await a.ev("S.g.roll=null;S.g.land=2;S.g.pos={[my()]:45};commit()");await a.waitForFunction(()=>/Show the/.test(document.getElementById('act').textContent)&&!document.getElementById('act').disabled);await a.click('#act');await a.waitForSelector('#card:not([hidden])');assert.match(await a.txt('#wait'),/mark yourself/);await W(500);await a.click('#flip',{position:{x:150,y:40}});await W(700);await a.screenshot({path:O+'/S3.png'});assert(await a.isHidden('#reveal')&&await a.isHidden('#addBtn2'));await a.click('#right');await a.waitForSelector('#res:not([hidden])');assert(!/\bYou\b,|\{n\}/.test(await a.txt('#jab')));await a.ev('closeFx()');await W(6500);
+ await a.ev("S.g.roll=null;S.g.land=2;S.g.pos={[my()]:45};commit()");await a.waitForSelector('#card:not([hidden])');assert.match(await a.txt('#wait'),/mark yourself/);await W(500);await a.click('#flip',{position:{x:150,y:40}});await W(700);await a.screenshot({path:O+'/S3.png'});assert(await a.isHidden('#reveal')&&await a.isHidden('#addBtn2'));await a.click('#right');await a.waitForSelector('#res:not([hidden])');assert(!/\bYou\b,|\{n\}/.test(await a.txt('#jab')));await a.ev('closeFx()');await W(6500);
  assert.match(await a.txt('#ups'),/You1 pie, 1 of 1 right/);assert(!/1st/.test(await a.txt('#ups')));
  // reload, then back to the front page, and on from exactly there
  const st=()=>a.ev("JSON.stringify([S.g.pos,S.g.res,S.g.up,S.g.pl])"),was=await st();await a.reload();await a.ready();await W(300);assert.equal(await st(),was);
